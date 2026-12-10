@@ -1,2 +1,2 @@
-Put your song here and name it exactly:  bgm.mp3
-(The site plays it automatically after the first intro heart tap.)
+Place the song in this folder and name it exactly: hypnotic.mp3
+The website starts it after the first tap/click anywhere and loops it. Use the music button to pause or resume.

@@ -14,13 +14,16 @@ e.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:1},{transform:`tr
 function rain(n=40,dur=4000,z=90,set=EM){if(RM)return;for(let i=0;i<n;i++)setTimeout(()=>{const e=document.createElement('span');e.className='fx';e.style.zIndex=z;e.textContent=pick(set);e.style.cssText+=`left:${rnd(0,100)}vw;top:-40px;font-size:${rnd(16,34)}px`;document.body.appendChild(e);e.animate([{transform:'translateY(0) rotate(0)'},{transform:`translateY(${innerHeight+80}px) rotate(${rnd(-90,90)}deg)`}],{duration:rnd(dur*.6,dur),easing:'linear'}).onfinish=()=>e.remove()},i*dur/n)}
 setInterval(()=>{if(!document.hidden&&!$('#intro').classList.contains('out')===false)rain(1,9000,1)},600);
 /* music */
-const bgm=$('#bgm');let missing=false;bgm.volume=.6;bgm.onerror=()=>{missing=true;$('#mus').title='Add audio/bgm.mp3'};
+const bgm=$('#bgm');bgm.volume=.6;bgm.onerror=()=>{$('#mus').title='Add audio/hypnotic.mp3'};
 const mUI=()=>$('#pl').classList.toggle('play',!bgm.paused);
 function mPlay(){bgm.play().then(mUI).catch(mUI)}
+function startMusicOnFirstInteraction(){mPlay()}
+document.addEventListener('pointerdown',startMusicOnFirstInteraction,{once:true,passive:true});
+document.addEventListener('keydown',startMusicOnFirstInteraction,{once:true});
 $('#mus').onclick=()=>{bgm.paused?mPlay():(bgm.pause(),mUI())};$('#vol').oninput=e=>bgm.volume=e.target.value/100;
 /* intro + birthday surprise */
 let taps=0;$('#heart').onclick=e=>{if(taps>=5)return;ac();pop();$$('#dots i')[taps++].classList.add('f');burst(...mid(e.currentTarget),taps<5?8:36);
-if(taps===5){mPlay();chime();rain(50,3200,90,BD);setTimeout(()=>{$('#intro').classList.add('out');showBday()},1400)}};
+if(taps===5){chime();rain(50,3200,90,BD);setTimeout(()=>{$('#intro').classList.add('out');showBday()},1400)}};
 function showBday(){
   const b=$('#bday');
   b.classList.add('show');

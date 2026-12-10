@@ -59,11 +59,6 @@ h1{font-size:clamp(2.6rem,13vw,4.4rem);margin:10px 0 0;line-height:1}h1 b{color:
 #over .g{font-size:min(55vw,240px);animation:grow 1s cubic-bezier(.2,1.4,.4,1) both;line-height:1}@keyframes grow{from{transform:scale(.1)}}
 .fx{position:fixed;z-index:90;pointer-events:none;line-height:1}
 
-/* elegant credit */
-.credit{font-family:'Caveat',cursive;font-weight:600;font-size:clamp(1.05rem,3.8vw,1.35rem);color:var(--d);opacity:.72;margin-top:28px;letter-spacing:.02em;text-shadow:0 0 12px #ff9fbd55;transition:opacity .25s ease,transform .25s ease,text-shadow .25s ease}
-.credit:hover,.credit:active{opacity:1;transform:scale(1.04);text-shadow:0 0 18px #ff9fbd99}
-.credit .heart-beat{display:inline-block;animation:hb 1.6s ease-in-out infinite;filter:drop-shadow(0 0 6px #ff6f9f88)}
-
 /* birthday overlay */
 #bday{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#fff6f9,#ffd4e4 60%,#e8d4f5);opacity:0;pointer-events:none;transition:opacity .9s ease}
 #bday.show{opacity:1;pointer-events:auto}
