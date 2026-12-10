@@ -1,38 +1,152 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Ansh ♡ Yamini</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ansh ♡ Yamini</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="A little world, made with love by Neeraj. A tiny corner of the internet, just for Yamini ♡">
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ansh ♡ Yamini">
+<meta property="og:description" content="A little world, made with love by Neeraj. A tiny corner of the internet, just for Yamini ♡">
+<meta property="og:image" content="https://sirrlevi.github.io/ansh-yamini-tp/assets/hearts.jpg">
+<meta property="og:image:alt" content="Two cuddling cats — Ansh ♡ Yamini">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="800">
+<meta property="og:url" content="https://sirrlevi.github.io/ansh-yamini-tp/">
+<meta property="og:site_name" content="Ansh ♡ Yamini">
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ansh ♡ Yamini">
+<meta name="twitter:description" content="Ansh ♡ Yamini — a little digital love story, crafted by Neeraj.">
+<meta name="twitter:image" content="https://sirrlevi.github.io/ansh-yamini-tp/assets/hearts.jpg">
+<meta name="twitter:image:alt" content="Two cuddling cats — Ansh ♡ Yamini">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css"></head><body>
-<div id="intro"><p class="hand">for Yamini ♡</p>
-<button id="heart" aria-label="Tap the heart">💗</button><div id="dots"><i></i><i></i><i></i><i></i><i></i></div><p class="hand sm">tap the heart 5 times</p></div>
-
-<div id="slides">
-<section class="sl" style="--bg:linear-gradient(#fff0f4,#ffd6e5)"><div class="ring"><img src="assets/hearts.jpg" alt="Two cuddling cats"></div>
-<h1>Ansh <b>♡</b> Yamini</h1><p class="hand">made just for you</p>
-<span class="st" style="left:8%;top:12%">🎀</span><span class="st" style="right:9%;top:18%">🌸</span><span class="st" style="left:12%;bottom:16%">🧸</span><span class="st" style="right:10%;bottom:14%">💌</span><span class="st" style="left:46%;top:6%">✨</span></section>
-
-<section class="sl" style="--bg:linear-gradient(#ffe9f0,#e9ddfa)"><p class="hand big">pop me ♡</p><button id="bal" class="balloon" aria-label="Pop the balloon"></button><img id="bats" class="sticker" src="assets/bats.jpg" alt="Two bats in a heart" hidden><p id="balmsg" class="hand big pk"></p></section>
-
-<section class="sl" style="--bg:linear-gradient(#fff4ea,#ffdce8)"><p class="hand big">tap a card</p><div class="cards" id="cards"></div></section>
-
-<section class="sl" id="gameSl" style="--bg:linear-gradient(#ffeef5,#ffd0e2)"><p class="hand big">catch the hearts <b id="cnt">0</b>/10</p><div id="game"></div><p id="gmsg" class="hand big pk"></p></section>
-
-<section class="sl" style="--bg:linear-gradient(#f3eaff,#ffe6ee)"><p class="hand big">scratch me ✨</p><div id="scr"><div class="rv hand">you’re my favourite notification 🔔</div><canvas id="cv" width="280" height="170"></canvas></div></section>
-
-<section class="sl" style="--bg:linear-gradient(#fffaf0,#ffe3ea)"><p class="hand big">our little album</p><div id="gal"></div></section>
-
-<section class="sl" style="--bg:linear-gradient(#ffe6ee,#ffe9dc)"><p class="hand big">little love notes</p><div class="env3" id="nts"></div><div id="note" class="note hand">tap an envelope</div></section>
-
-<section class="sl" style="--bg:linear-gradient(#ffeaf2,#e6dcfa)"><div class="pct hand" id="pct">0%</div><p class="hand big pk" id="err">love meter</p><button class="btn" id="mbtn">measure ✨</button><button class="btn hug" id="hugb">send me a hug 💗</button></section>
-
-<section class="sl dark" id="fin"><div class="big" id="bh">💗</div><p class="hand big" id="f1">you’re pretty special, Yamini.</p><p class="nm" id="nm">ANSH ♡ YAMINI</p><button class="btn" id="more">one more hug?</button></section>
-
-<section class="sl" style="--bg:linear-gradient(#fff0f4,#ffd9e6)"><img class="sticker" src="assets/bows.jpg" alt="Two kittens in costumes" loading="lazy"><p class="hand big">that’s all for now, pretty girl.</p><p class="hand pk">with love, Ansh ♡</p><button class="btn soft" id="replay">replay ↺</button></section>
+<link rel="stylesheet" href="style.css">
+<!-- mastermind pavan 🗿 -->
+</head>
+<body>
+<div id="intro">
+  <p class="hand">for Yamini ♡</p>
+  <button id="heart" aria-label="Tap the heart">💗</button>
+  <div id="dots"><i></i><i></i><i></i><i></i><i></i></div>
+  <p class="hand sm">tap the heart 5 times</p>
 </div>
 
-<button class="nav" id="prev" aria-label="Previous">‹</button><button class="nav r" id="next" aria-label="Next">›</button>
+<!-- Birthday surprise overlay -->
+<div id="bday" aria-hidden="true">
+  <div class="bday-inner">
+    <div class="cake">🎂</div>
+    <p class="hand bday-title">happy birthday</p>
+    <p class="hand bday-name">Yamini ♡</p>
+    <p class="hand bday-sub">a little surprise, just for you</p>
+  </div>
+</div>
+
+<div id="slides">
+<section class="sl" style="--bg:linear-gradient(#fff0f4,#ffd6e5)">
+  <div class="ring"><img src="assets/hearts.jpg" alt="Two cuddling cats"></div>
+  <h1>Ansh <b>♡</b> Yamini</h1>
+  <p class="hand">made just for you</p>
+  <span class="st" style="left:8%;top:12%">🎀</span>
+  <span class="st" style="right:9%;top:18%">🌸</span>
+  <span class="st" style="left:12%;bottom:16%">🧸</span>
+  <span class="st" style="right:10%;bottom:14%">💌</span>
+  <span class="st" style="left:46%;top:6%">✨</span>
+</section>
+
+<!-- Birthday slide -->
+<section class="sl" style="--bg:linear-gradient(#fff5f8,#ffe0ec)">
+  <div class="bday-card">
+    <div class="bday-emoji">🎂✨</div>
+    <p class="hand big">it’s your day</p>
+    <p class="hand pk" style="font-size:1.6rem;margin:8px 0 4px">happy birthday, Yamini</p>
+    <p class="hand" style="font-size:1.35rem;opacity:.85;max-width:280px;line-height:1.35">
+      may this year be soft, bright &amp; full of the same warmth you give everyone
+    </p>
+    <div class="bday-row">
+      <span>🎈</span><span>💗</span><span>🎁</span><span>🌸</span><span>🦋</span>
+    </div>
+  </div>
+</section>
+
+<section class="sl" style="--bg:linear-gradient(#ffe9f0,#e9ddfa)">
+  <p class="hand big">pop me ♡</p>
+  <button id="bal" class="balloon" aria-label="Pop the balloon"></button>
+  <img id="bats" class="sticker" src="assets/bats.jpg" alt="Two bats in a heart" hidden>
+  <p id="balmsg" class="hand big pk"></p>
+</section>
+
+<section class="sl" style="--bg:linear-gradient(#fff4ea,#ffdce8)">
+  <p class="hand big">tap a card</p>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section class="sl" id="gameSl" style="--bg:linear-gradient(#ffeef5,#ffd0e2)">
+  <p class="hand big">catch the hearts <b id="cnt">0</b>/10</p>
+  <div id="game"></div>
+  <p id="gmsg" class="hand big pk"></p>
+</section>
+
+<section class="sl" style="--bg:linear-gradient(#f3eaff,#ffe6ee)">
+  <p class="hand big">scratch me ✨</p>
+  <div id="scr">
+    <div class="rv hand">you’re my favourite notification 🔔</div>
+    <canvas id="cv" width="280" height="170"></canvas>
+  </div>
+</section>
+
+<section class="sl" style="--bg:linear-gradient(#fffaf0,#ffe3ea)">
+  <p class="hand big">our little album</p>
+  <div id="gal"></div>
+</section>
+
+<section class="sl" style="--bg:linear-gradient(#ffe6ee,#ffe9dc)">
+  <p class="hand big">little love notes</p>
+  <div class="env3" id="nts"></div>
+  <div id="note" class="note hand">tap an envelope</div>
+</section>
+
+<section class="sl" style="--bg:linear-gradient(#ffeaf2,#e6dcfa)">
+  <div class="pct hand" id="pct">0%</div>
+  <p class="hand big pk" id="err">love meter</p>
+  <button class="btn" id="mbtn">measure ✨</button>
+  <button class="btn hug" id="hugb">send me a hug 💗</button>
+</section>
+
+<section class="sl dark" id="fin">
+  <div class="big" id="bh">💗</div>
+  <p class="hand big" id="f1">happy birthday, pretty girl.</p>
+  <p class="nm" id="nm">ANSH ♡ YAMINI</p>
+  <button class="btn" id="more">one more hug?</button>
+</section>
+
+<section class="sl" style="--bg:linear-gradient(#fff0f4,#ffd9e6)">
+  <img class="sticker" src="assets/bows.jpg" alt="Two kittens in costumes" loading="lazy">
+  <p class="hand big">that’s all for now, birthday girl.</p>
+  <p class="hand pk">with love, Ansh ♡</p>
+  <button class="btn soft" id="replay">replay ↺</button>
+  <p class="credit" aria-label="Crafted by Neeraj">crafted with <span class="heart-beat">♡</span> by Neeraj</p>
+</section>
+</div>
+
+<button class="nav" id="prev" aria-label="Previous">‹</button>
+<button class="nav r" id="next" aria-label="Next">›</button>
 <div id="pg"></div>
-<div id="bar"><button id="auto" aria-label="Auto slide">⏸</button><div id="pl"><span class="vin"></span><button id="mus" aria-label="Music">♪</button><input id="vol" type="range" min="0" max="100" value="60" aria-label="Volume"></div></div>
-<div id="over"><div class="g">💗</div><p class="hand big">hug delivered successfully.</p></div>
+<div id="bar">
+  <button id="auto" aria-label="Auto slide">⏸</button>
+  <div id="pl">
+    <span class="vin"></span>
+    <button id="mus" aria-label="Music">♪</button>
+    <input id="vol" type="range" min="0" max="100" value="60" aria-label="Volume">
+  </div>
+</div>
+<div id="over">
+  <div class="g">💗</div>
+  <p class="hand big">hug delivered successfully.</p>
+</div>
 <div id="lb"><img alt=""></div>
 <audio id="bgm" src="audio/bgm.mp3" loop preload="auto"></audio>
-<script src="script.js"></script></body></html>
+<script src="script.js"></script>
+</body>
+</html>

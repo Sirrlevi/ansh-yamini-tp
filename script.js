@@ -1,6 +1,7 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const EM=['💗','🌸','✨','🎀','🌷','💕','🦋','🧸','💌','🩷','⭐'];
+const BD=['🎂','🎉','🎈','💗','✨','🎁','🌸','🦋','🧁','🎀'];
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
 const mid=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
 /* sound */
@@ -10,16 +11,28 @@ function chime(){try{const c=ac(),t=c.currentTime;[784,988,1319].forEach((f,i)=>
 /* effects */
 function burst(x,y,n=20,set=EM){if(RM)n=5;for(let i=0;i<n;i++){const e=document.createElement('span'),a=rnd(0,6.28),r=rnd(50,170);e.className='fx';e.textContent=pick(set);e.style.cssText+=`left:${x}px;top:${y}px;font-size:${rnd(16,34)}px`;document.body.appendChild(e);
 e.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*r}px),calc(-50% + ${Math.sin(a)*r-30}px)) rotate(${rnd(-60,60)}deg)`,opacity:1,offset:.6},{transform:`translate(calc(-50% + ${Math.cos(a)*r}px),calc(-50% + ${Math.sin(a)*r+90}px))`,opacity:0}],{duration:rnd(900,1500)}).onfinish=()=>e.remove()}}
-function rain(n=40,dur=4000,z=90){if(RM)return;for(let i=0;i<n;i++)setTimeout(()=>{const e=document.createElement('span');e.className='fx';e.style.zIndex=z;e.textContent=pick(EM);e.style.cssText+=`left:${rnd(0,100)}vw;top:-40px;font-size:${rnd(16,34)}px`;document.body.appendChild(e);e.animate([{transform:'translateY(0) rotate(0)'},{transform:`translateY(${innerHeight+80}px) rotate(${rnd(-90,90)}deg)`}],{duration:rnd(dur*.6,dur),easing:'linear'}).onfinish=()=>e.remove()},i*dur/n)}
+function rain(n=40,dur=4000,z=90,set=EM){if(RM)return;for(let i=0;i<n;i++)setTimeout(()=>{const e=document.createElement('span');e.className='fx';e.style.zIndex=z;e.textContent=pick(set);e.style.cssText+=`left:${rnd(0,100)}vw;top:-40px;font-size:${rnd(16,34)}px`;document.body.appendChild(e);e.animate([{transform:'translateY(0) rotate(0)'},{transform:`translateY(${innerHeight+80}px) rotate(${rnd(-90,90)}deg)`}],{duration:rnd(dur*.6,dur),easing:'linear'}).onfinish=()=>e.remove()},i*dur/n)}
 setInterval(()=>{if(!document.hidden&&!$('#intro').classList.contains('out')===false)rain(1,9000,1)},600);
-/* music: put your song at audio/bgm.mp3 */
+/* music */
 const bgm=$('#bgm');let missing=false;bgm.volume=.6;bgm.onerror=()=>{missing=true;$('#mus').title='Add audio/bgm.mp3'};
 const mUI=()=>$('#pl').classList.toggle('play',!bgm.paused);
 function mPlay(){bgm.play().then(mUI).catch(mUI)}
 $('#mus').onclick=()=>{bgm.paused?mPlay():(bgm.pause(),mUI())};$('#vol').oninput=e=>bgm.volume=e.target.value/100;
-/* intro */
+/* intro + birthday surprise */
 let taps=0;$('#heart').onclick=e=>{if(taps>=5)return;ac();pop();$$('#dots i')[taps++].classList.add('f');burst(...mid(e.currentTarget),taps<5?8:36);
-if(taps===5){mPlay();chime();rain(40,3000);setTimeout(()=>{$('#intro').classList.add('out');startAuto()},1400)}};
+if(taps===5){mPlay();chime();rain(50,3200,90,BD);setTimeout(()=>{$('#intro').classList.add('out');showBday()},1400)}};
+function showBday(){
+  const b=$('#bday');
+  b.classList.add('show');
+  b.setAttribute('aria-hidden','false');
+  chime();
+  rain(35,2800,96,BD);
+  setTimeout(()=>{
+    b.classList.remove('show');
+    b.setAttribute('aria-hidden','true');
+    startAuto();
+  },3800);
+}
 /* slider */
 const S=$('#slides'),N=$$('.sl').length;let cur=0,auto=true,timer;
 $('#pg').innerHTML='<i></i>'.repeat(N);const dots=$$('#pg i');
@@ -39,7 +52,7 @@ $('#cards').innerHTML=R.map(r=>`<button class="card"><div class="in"><div class=
 $$('.card').forEach(c=>c.onclick=()=>{c.classList.toggle('fp');pop()});
 /* game */
 let caught=0,done=false;const game=$('#game');
-setInterval(()=>{if(done||document.hidden||cur!==3)return;const h=document.createElement('button');h.className='gh';h.textContent=pick(['💗','💕','🩷','💖','🌸']);h.setAttribute('aria-label','Catch heart');h.style.left=rnd(2,84)+'%';game.appendChild(h);
+setInterval(()=>{if(done||document.hidden||cur!==4)return;const h=document.createElement('button');h.className='gh';h.textContent=pick(['💗','💕','🩷','💖','🌸']);h.setAttribute('aria-label','Catch heart');h.style.left=rnd(2,84)+'%';game.appendChild(h);
 const a=h.animate([{transform:'translateY(0)'},{transform:'translateY(360px)'}],{duration:rnd(3000,4400),easing:'linear'});a.onfinish=()=>h.remove();
 h.onclick=()=>{if(h.dataset.c)return;h.dataset.c=1;a.cancel();burst(...mid(h),6);pop();h.remove();$('#cnt').textContent=Math.min(++caught,10);if(caught>=10&&!done){done=true;$('#gmsg').textContent='all love notes collected ♡';chime();rain(30,3000)}}},700);
 /* scratch */
@@ -58,6 +71,6 @@ $$('#nts button').forEach((b,i)=>b.onclick=()=>{$$('#nts button').forEach(x=>x.c
 let ms=false;$('#mbtn').onclick=()=>{if(ms)return;ms=true;const p=$('#pct'),t0=performance.now();const f=n=>{const d=(n-t0)/1000,v=d<1.3?d/1.3*100:100+Math.pow(d-1.3,2.2)*900;p.textContent=Math.floor(v)+'%';if(d<3.6)requestAnimationFrame(f);else{p.textContent='∞%';$('#err').textContent='Error 404: too much cuteness detected.';chime();burst(...mid(p),24);ms=false}};requestAnimationFrame(f)};
 $('#hugb').onclick=()=>{$('#over').classList.add('on');chime();rain(60,3500,95);setTimeout(()=>$('#over').classList.remove('on'),3400)};$('#over').onclick=()=>$('#over').classList.remove('on');
 /* finale */
-let fd=false;function finale(){if(fd)return;fd=true;[['#bh',300],['#f1',1800],['#nm',3500],['#more',5000]].forEach(([s,t])=>setTimeout(()=>$(s).classList.add('v'),t));setTimeout(()=>rain(80,7000),2500)}
-$('#more').onclick=()=>{chime();for(let i=0;i<4;i++)setTimeout(()=>{burst(innerWidth/2,innerHeight/2,40,['💗','💖','🩷','✨','🌸']);pop()},i*300);rain(80,3000);setTimeout(()=>go(N-1),2600)};
+let fd=false;function finale(){if(fd)return;fd=true;[['#bh',300],['#f1',1800],['#nm',3500],['#more',5000]].forEach(([s,t])=>setTimeout(()=>$(s).classList.add('v'),t));setTimeout(()=>rain(80,7000,90,BD),2500)}
+$('#more').onclick=()=>{chime();for(let i=0;i<4;i++)setTimeout(()=>{burst(innerWidth/2,innerHeight/2,40,['💗','💖','🩷','✨','🌸','🎂']);pop()},i*300);rain(80,3000,90,BD);setTimeout(()=>go(N-1),2600)};
 $('#replay').onclick=()=>{fd=false;go(0,1)};

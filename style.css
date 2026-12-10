@@ -58,4 +58,30 @@ h1{font-size:clamp(2.6rem,13vw,4.4rem);margin:10px 0 0;line-height:1}h1 b{color:
 #over{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(#ff9fbdcc,#ffd9e6ee);color:#8e2a52}#over.on{display:flex}
 #over .g{font-size:min(55vw,240px);animation:grow 1s cubic-bezier(.2,1.4,.4,1) both;line-height:1}@keyframes grow{from{transform:scale(.1)}}
 .fx{position:fixed;z-index:90;pointer-events:none;line-height:1}
+
+/* elegant credit */
+.credit{font-family:'Caveat',cursive;font-weight:600;font-size:clamp(1.05rem,3.8vw,1.35rem);color:var(--d);opacity:.72;margin-top:28px;letter-spacing:.02em;text-shadow:0 0 12px #ff9fbd55;transition:opacity .25s ease,transform .25s ease,text-shadow .25s ease}
+.credit:hover,.credit:active{opacity:1;transform:scale(1.04);text-shadow:0 0 18px #ff9fbd99}
+.credit .heart-beat{display:inline-block;animation:hb 1.6s ease-in-out infinite;filter:drop-shadow(0 0 6px #ff6f9f88)}
+
+/* birthday overlay */
+#bday{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#fff6f9,#ffd4e4 60%,#e8d4f5);opacity:0;pointer-events:none;transition:opacity .9s ease}
+#bday.show{opacity:1;pointer-events:auto}
+.bday-inner{text-align:center;transform:scale(.92);opacity:0;transition:transform .8s cubic-bezier(.2,1.2,.4,1),opacity .7s ease}
+#bday.show .bday-inner{transform:scale(1);opacity:1}
+.cake{font-size:clamp(4.5rem,18vw,7rem);filter:drop-shadow(0 0 28px #ff8fb7aa);animation:hb 1.5s ease-in-out infinite;line-height:1;margin-bottom:8px}
+.bday-title{font-size:clamp(1.8rem,7vw,2.6rem);color:var(--d);margin:0;letter-spacing:.04em}
+.bday-name{font-size:clamp(2.4rem,10vw,3.6rem);margin:4px 0 10px;color:var(--ink)}
+.bday-sub{font-size:clamp(1.15rem,4vw,1.45rem);opacity:.8;margin:0}
+
+/* birthday slide card */
+.bday-card{background:#ffffffdd;border-radius:28px;padding:28px 22px 24px;box-shadow:0 16px 40px #c4607f33,0 0 0 1px #ffffffaa;max-width:min(90vw,320px);animation:hb 4s ease-in-out infinite}
+.bday-emoji{font-size:2.8rem;margin-bottom:6px;filter:drop-shadow(0 4px 10px #ff9fbd66)}
+.bday-row{display:flex;gap:14px;justify-content:center;margin-top:18px;font-size:1.7rem}
+.bday-row span{animation:fl 4s ease-in-out infinite}
+.bday-row span:nth-child(2){animation-delay:.3s}
+.bday-row span:nth-child(3){animation-delay:.6s}
+.bday-row span:nth-child(4){animation-delay:.9s}
+.bday-row span:nth-child(5){animation-delay:1.2s}
+
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
