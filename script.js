@@ -3,7 +3,7 @@
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const hearts = ['♡', '♥', '✦', '🌸', '🎀', '✨', '🩷'];
   const proposalBits = ['♡', '♥', '✦', '🌸', '✨', '🩷'];
   const pick = list => list[Math.floor(Math.random() * list.length)];
@@ -54,11 +54,12 @@
       particle.style.top = `${y}px`;
       particle.style.fontSize = `${rand(14, 27)}px`;
       document.body.appendChild(particle);
-      const animation = particle.animate([
+      const animation = typeof particle.animate === 'function' ? particle.animate([
         { transform: 'translate(-50%, -50%) scale(.3)', opacity: 1 },
         { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(${rand(-35, 35)}deg)`, opacity: 0 }
-      ], { duration: reducedMotion ? 250 : rand(650, 1050), easing: 'cubic-bezier(.2,.7,.25,1)' });
-      animation.onfinish = () => particle.remove();
+      ], { duration: reducedMotion ? 250 : rand(650, 1050), easing: 'cubic-bezier(.2,.7,.25,1)' }) : null;
+      if (animation) animation.onfinish = () => particle.remove();
+      else setTimeout(() => particle.remove(), 0);
     }
   }
 
@@ -104,7 +105,11 @@
 
   function goToPage(index) {
     const nextIndex = Math.max(0, Math.min(pages.length - 1, index));
-    pages[nextIndex].scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'nearest', inline: 'start' });
+    if (typeof pages[nextIndex].scrollIntoView === 'function') {
+      pages[nextIndex].scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'nearest', inline: 'start' });
+    } else {
+      track.scrollLeft = nextIndex * (track.clientWidth || window.innerWidth);
+    }
     updateNavigation(nextIndex);
   }
 
@@ -150,6 +155,9 @@
       track.focus({ preventScroll: true });
       updateNavigation(0);
     });
+    // Start the soundtrack from this deliberate tap. Mobile browsers require
+    // audio playback to begin directly inside a user gesture.
+    if (!currentSong && availableSongs.length) void playSong(pick(availableSongs));
     setTimeout(() => { intro.hidden = true; }, 760);
   });
 
@@ -224,7 +232,6 @@
       await music.play();
       songStatus.textContent = `Now playing: ${song.title}`;
     } catch (_) {
-      firstTapAutoplayPending = true;
       songStatus.textContent = 'Tap “Play song” to start it on this device.';
       musicToggle.textContent = 'Play song';
     }
@@ -270,13 +277,6 @@
     })();
     return playlistRequest;
   }
-  let firstTapAutoplayPending = true;
-  document.addEventListener('click', event => {
-    if (!firstTapAutoplayPending || !event.isTrusted || !availableSongs.length) return;
-    firstTapAutoplayPending = false;
-    // Media playback needs a real user gesture on mobile browsers; shuffle on the first tap.
-    void playSong(pick(availableSongs));
-  }, { capture: true });
   loadSongs();
   function openSongMenu() {
     songMenu.hidden = false;
@@ -366,16 +366,17 @@
     heart.setAttribute('aria-label', 'Catch this little heart');
     heart.style.left = `${rand(4, 86)}%`;
     game.appendChild(heart);
-    const fall = heart.animate([
+    const fall = typeof heart.animate === 'function' ? heart.animate([
       { transform: 'translateY(0) rotate(-8deg)', opacity: 0 },
       { transform: 'translateY(18px) rotate(0)', opacity: 1, offset: .08 },
       { transform: `translateY(${game.clientHeight + 75}px) rotate(${rand(-28, 28)}deg)`, opacity: .8 }
-    ], { duration: reducedMotion ? 3300 : rand(2400, 3900), easing: 'linear' });
-    fall.onfinish = () => heart.remove();
+    ], { duration: reducedMotion ? 3300 : rand(2400, 3900), easing: 'linear' }) : null;
+    if (fall) fall.onfinish = () => heart.remove();
+    else setTimeout(() => heart.remove(), 3600);
     heart.addEventListener('click', () => {
       if (heart.dataset.caught) return;
       heart.dataset.caught = 'true';
-      fall.cancel();
+      if (fall) fall.cancel();
       const box = heart.getBoundingClientRect();
       burst(box.left + box.width / 2, box.top + box.height / 2, 5, ['♡', '✦', '✨']);
       heart.remove();
@@ -399,6 +400,10 @@
   (() => {
     const canvas = $('#scratchCanvas');
     const context = canvas.getContext('2d', { willReadFrequently: true });
+    if (!context) {
+      canvas.hidden = true;
+      return;
+    }
     const gradient = context.createLinearGradient(0, 0, canvas.width, canvas.height);
     gradient.addColorStop(0, '#d99aad');
     gradient.addColorStop(.52, '#c47b96');
@@ -447,7 +452,7 @@
     canvas.addEventListener('pointerdown', event => {
       if (revealed) return;
       scratching = true;
-      canvas.setPointerCapture(event.pointerId);
+      canvas.setPointerCapture?.(event.pointerId);
       scratch(event);
     });
     canvas.addEventListener('pointermove', scratch);
