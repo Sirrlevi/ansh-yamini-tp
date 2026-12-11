@@ -126,10 +126,6 @@
       if (event.key === 'Escape') closeLightbox();
       return;
     }
-    if ($('#hugOverlay').hidden === false) {
-      if (event.key === 'Escape') closeHug();
-      return;
-    }
     if (!$('#songMenu').hidden && event.key === 'Escape') {
       closeSongMenu();
       musicButton.focus();
