@@ -4,6 +4,13 @@ import { Window } from 'happy-dom';
 
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 const script = await readFile(new URL('../script.js', import.meta.url), 'utf8');
+const names = JSON.parse(await readFile(new URL('../names.json', import.meta.url), 'utf8'));
+assert.deepEqual(Object.keys(names).sort(), ['credits', 'proposedBy', 'proposalFor'], 'names.json must contain only the three name fields');
+const testNames = {
+  proposedBy: names.proposedBy + ' Test',
+  proposalFor: names.proposalFor + ' Test',
+  credits: names.credits + ' Test',
+};
 const inertHtml = html
   .replace(/<script\b[\s\S]*?<\/script>/gi, '')
   .replace(/<link\b(?=[^>]*rel=["']stylesheet["'])[^>]*>/gi, '');
@@ -79,10 +86,18 @@ window.fetch = async () => ({
 
 const errors = [];
 window.addEventListener('error', (event) => errors.push(event.error || event.message));
-window.eval(script);
+const scriptBody = script.replace(/^import proposalNames from ['"]\.\/names\.json['"];?\s*/m, '');
+assert.notEqual(scriptBody, script, 'The proposal script must import names.json');
+window.eval('const proposalNames = ' + JSON.stringify(testNames) + ';\\n' + scriptBody);
 
 const wait = (ms = 0) => new Promise((resolve) => window.setTimeout(resolve, ms));
 await wait(0);
+
+assert.equal(window.document.title, 'A little question for ' + testNames.proposalFor + ' ♡', 'The page title should use proposalFor from the config');
+assert.ok([...window.document.querySelectorAll('.selected-name')].every(node => node.textContent === testNames.proposalFor), 'All recipient-name slots should update from the config');
+assert.ok([...window.document.querySelectorAll('.proposed-by-name')].every(node => node.textContent === testNames.proposedBy), 'All proposer-name slots should update from the config');
+assert.ok([...window.document.querySelectorAll('.credits-name')].every(node => node.textContent === testNames.credits), 'All creator-credit slots should update from the config');
+assert.match(window.document.querySelector('.creator-credit')?.textContent || '', /Designed, built & coded by/, 'The creator credit should be visible');
 
 const get = (id) => {
   const element = window.document.getElementById(id);
