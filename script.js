@@ -308,9 +308,9 @@
 
   // Flip-to-reveal compliment cards.
   const compliments = [
-    { icon: '✧', title: 'The smile', text: 'It changes the mood in the room.' },
-    { icon: '♡', title: 'The style', text: 'Effortless. Very hard to compete with.' },
-    { icon: '✦', title: 'The presence', text: 'A little bit of pretty, a lot of impact.' }
+    { icon: '✧', title: 'The smile', text: 'The sort that stays in someone’s mind.' },
+    { icon: '♡', title: 'The style', text: 'Always feels like you—never trying too hard.' },
+    { icon: '✦', title: 'The presence', text: 'You make people feel at ease, just by being there.' }
   ];
   $('#cards').innerHTML = compliments.map((item, index) => `
     <button class="compliment-card" type="button" aria-pressed="false" aria-label="Reveal compliment ${index + 1}">
@@ -380,7 +380,7 @@
       if (caught >= 10) {
         gameFinished = true;
         stopGameLoop();
-        $('#gameMessage').textContent = 'Collected every one. Naturally.';
+        $('#gameMessage').textContent = 'A full set of birthday wishes, just for you.';
         chime();
         burst(innerWidth / 2, innerHeight / 2, 30, birthdayBits);
       }
@@ -481,9 +481,9 @@
 
   // Choose an envelope to reveal one of the birthday notes.
   const notes = [
-    'Your laugh has a way of making people stay a little longer.',
-    'You make lovely look wonderfully easy.',
-    'Official birthday rule: extra dessert, no explanations.'
+    'Your laugh makes even the ordinary bits feel special.',
+    'You make looking lovely seem entirely unintentional.',
+    'Take the bigger slice of cake. Today, nobody gets to argue.'
   ];
   $('#notes').innerHTML = notes.map((_, index) => `<button class="envelope-button" type="button" aria-label="Open birthday note ${index + 1}" aria-pressed="false">✉</button>`).join('');
   $$('.envelope-button').forEach((button, index) => button.addEventListener('click', () => {
