@@ -11,7 +11,7 @@ const projectRoot = fileURLToPath(new URL('.', import.meta.url));
  * Only media folders are copied unchanged because the classic story code
  * builds gallery/audio URLs dynamically at runtime.
  */
-function copyLegacySiteAssets(): Plugin {
+function copyStoryMediaAssets(): Plugin {
   return {
     name: 'copy-story-media-assets',
     closeBundle() {
@@ -31,7 +31,7 @@ function copyLegacySiteAssets(): Plugin {
 export default defineConfig({
   base: './',
   publicDir: false,
-  plugins: [react(), copyLegacySiteAssets()],
+  plugins: [react(), copyStoryMediaAssets()],
   build: {
     outDir: 'dist',
     emptyOutDir: true,
