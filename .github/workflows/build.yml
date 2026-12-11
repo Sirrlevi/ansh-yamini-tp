@@ -1,4 +1,4 @@
-name: Build birthday site
+name: Build proposal site
 
 on:
   push:
@@ -23,7 +23,7 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Validate static mascot runtime
-        run: node --check mascot-fallback.js
+        run: node --check script.js && node --check mascot-fallback.js
       - name: Type-check and build
         run: npm run build
       - name: Verify production assets
