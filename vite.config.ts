@@ -20,6 +20,7 @@ function copyLegacySiteAssets(): Plugin {
 
       for (const file of [
         'script.js',
+        'style.css',
         'favicon.ico',
         'favicon-32.png',
         'favicon-192.png',
