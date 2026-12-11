@@ -204,7 +204,6 @@ h2 em { color: var(--rose-deep); font-weight: 500; }
 .instagram-link { margin-top: 11px; }
 .creator-credit { max-width: min(100%, 360px); margin: 5px 0 0; color: #786671; font-size: .68rem; line-height: 1.45; letter-spacing: .015em; }
 .creator-credit strong { color: var(--rose-deep); font-weight: 700; }
-.credit-flair { display: block; margin-top: 2px; color: #9a818b; font-size: .62rem; letter-spacing: .035em; }
 .text-button { min-height: 40px; padding: 9px 11px; border: 0; background: transparent; color: #806a75; font-size: .72rem; cursor: pointer; text-decoration: underline; text-decoration-color: #d9c1ca; text-underline-offset: 4px; }
 
 /* Navigation, overlays and small celebratory effects */
