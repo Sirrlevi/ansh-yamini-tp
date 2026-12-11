@@ -37,7 +37,7 @@
     const pageTitle = `Happy Birthday, ${shownName} ♡`;
     document.title = pageTitle;
     $('#pageTitle').textContent = pageTitle;
-    $('#pageDescription').content = `A little birthday celebration made for ${shownName} — 11 December.`;
+    $('#pageDescription').content = `A little birthday celebration for ${shownName}, made with love.`;
     $('#ogTitle').content = pageTitle;
     $('#ogDescription').content = `A little birthday celebration for ${shownName}, made with love.`;
     $('#twitterTitle').content = pageTitle;
