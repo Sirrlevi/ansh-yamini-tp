@@ -438,16 +438,17 @@
       'sticker', 'gallery', 'note', 'attention', 'celebration'
     ].find((word) => (slide.id + ' ' + heading + ' ' + slide.textContent).toLowerCase().includes(word));
 
-    if (active.index === 0) react('hello', { message: 'the birthday story begins ♡' });
-    else if (active.index === 1) react('wave', { message: 'today is all about you' });
+    if (active.index === 0) react('hello', { message: 'the little note begins ♡' });
+    else if (active.index === 1) react('love', { message: 'i wanted you to know something' });
     else if (active.index === 2) react('shy', { message: 'you are making me blush too' });
-    else if (active.index === 3) react('curious', { message: 'wait... a balloon!' });
+    else if (active.index === 3) react('curious', { message: 'a little letter... what could it be?' });
     else if (active.index === 4) react('game', { message: 'quick, catch a little sparkle!' });
     else if (active.index === 5) react('curious', { message: 'what is hiding underneath?' });
     else if (active.index === 6) react('gallery', { message: 'tiny sticker appreciation club' });
     else if (active.index === 7) react('notes', { message: 'a little note worth keeping ♡' });
     else if (active.index === 8) react('thinking', { message: 'let me calculate the love...' });
-    else if (active.index >= 9) react('love', { message: 'one more little birthday hug ♡' });
+    else if (active.index === 9) react('shy', { message: 'your answer, whenever you are ready ♡' });
+    else if (active.index >= 10) react('wave', { message: 'thank you for reading ♡' });
     else if (category) react('curious');
   };
 
@@ -542,12 +543,15 @@
     if (now - lastActionAt < 700) return;
 
     if (id === 'start') react('wave', { message: 'there we go, let us start ♡' });
-    else if (id === 'hug' || /hug|embrace/.test(label)) react('love', { message: 'big tiny hug sent ♡' });
-    else if (id === 'measure') react('success', { message: 'that is a lot of birthday love!' });
+    else if (id === 'proposalyes') react('love', { message: 'you just made me smile ♡' });
+    else if (id === 'proposalmaybe') react('thinking', { message: 'take all the time you need' });
+    else if (id === 'proposalno') react('wave', { message: 'thank you for being honest' });
+    else if (id === 'gop proposal') react('wave');
+    else if (id === 'measure') react('success', { message: 'zero pressure, promise ♡' });
     else if (id === 'musicBtn' || /music|song|playlist/.test(label)) react('music');
     else if (control.classList.contains('gallery-button') || index === 6) react('gallery');
     else if (control.classList.contains('compliment-card') || index === 2) react('shy');
-    else if (index === 3 || /balloon|wish|pop/.test(label)) react('success', { message: 'pop! one tiny wish for you' });
+    else if (index === 3 || /letter|question|balloon|wish|pop/.test(label)) react('curious', { message: 'there is a little question inside ♡' });
     else if (index === 4 || /catch|collect|heart/.test(label)) react('game');
     else if (index === 5 || /scratch|reveal/.test(label)) react('curious', { message: 'ooh, what is hiding here?' });
     else if (index === 7 || /note|envelope/.test(label)) react('notes');
