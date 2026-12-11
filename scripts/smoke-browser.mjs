@@ -4,6 +4,14 @@ import { Window } from 'happy-dom';
 
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 const script = await readFile(new URL('../script.js', import.meta.url), 'utf8');
+const storyCss = await readFile(new URL('../style.css', import.meta.url), 'utf8');
+const mascotCss = await readFile(new URL('../mascot-react/mascot.css', import.meta.url), 'utf8');
+const fallbackCss = await readFile(new URL('../mascot-fallback.css', import.meta.url), 'utf8');
+
+assert.match(storyCss, /\.slide button,[\s\S]*?z-index:\s*21;/, 'Slide buttons must be above the mascot');
+assert.match(mascotCss, /\.ym-mascot-fixed\s*\{[^}]*z-index:\s*20;/, 'React mascot must stay below page controls');
+assert.match(fallbackCss, /\.ym-static-mascot\s*\{[^}]*z-index:\s*20;/, 'Fallback mascot must stay below page controls');
+assert.match(storyCss, /\.story-controls\s*\{[^}]*z-index:\s*35;/, 'Story navigation must stay above mascot');
 const names = JSON.parse(await readFile(new URL('../names.json', import.meta.url), 'utf8'));
 assert.deepEqual(Object.keys(names).sort(), ['credits', 'proposalFor', 'proposedBy'], 'names.json must contain only the three name fields');
 const testNames = {
