@@ -26,3 +26,5 @@ jobs:
         run: node --check mascot-fallback.js
       - name: Type-check and build
         run: npm run build
+      - name: Verify production assets
+        run: node scripts/verify-build.mjs
