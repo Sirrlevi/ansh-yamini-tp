@@ -1,6 +1,6 @@
 # Happy Birthday, Yamini ♡
 
-A small, mobile-friendly birthday story for Yamini (11 December). This is a static site: open `index.html` locally, or deploy the repository using GitHub Pages/Netlify.
+A small, mobile-friendly birthday story for Yamini (11 December), with a React-powered animated bear mascot. Vite bundles the mascot for the static website; Netlify is configured to publish the production build from `dist/`.
 
 ## What’s inside
 
