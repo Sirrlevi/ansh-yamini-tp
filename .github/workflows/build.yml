@@ -28,3 +28,5 @@ jobs:
         run: npm run build
       - name: Verify production assets
         run: node scripts/verify-build.mjs
+      - name: Smoke-test browser interactions
+        run: npm run test:smoke
