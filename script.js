@@ -1,105 +1,399 @@
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const EM=['💗','🌸','✨','🎀','🌷','💕','🦋','🧸','💌','🩷','⭐'];
-const BD=['🎂','🎉','🎈','💗','✨','🎁','🌸','🦋','🧁','🎀'];
-const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
-const mid=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
-/* sound */
-let AC;function ac(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}return AC}
-function pop(){try{const c=ac(),t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(70,t+.13);g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.2)}catch(e){}}
-function chime(){try{const c=ac(),t=c.currentTime;[784,988,1319].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(.001,t+i*.09);g.gain.linearRampToValueAtTime(.12,t+i*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.09+.7);o.connect(g);g.connect(c.destination);o.start(t+i*.09);o.stop(t+i*.09+.8)})}catch(e){}}
-/* effects */
-function burst(x,y,n=20,set=EM){if(RM)n=5;for(let i=0;i<n;i++){const e=document.createElement('span'),a=rnd(0,6.28),r=rnd(50,170);e.className='fx';e.textContent=pick(set);e.style.cssText+=`left:${x}px;top:${y}px;font-size:${rnd(16,34)}px`;document.body.appendChild(e);
-e.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*r}px),calc(-50% + ${Math.sin(a)*r-30}px)) rotate(${rnd(-60,60)}deg)`,opacity:1,offset:.6},{transform:`translate(calc(-50% + ${Math.cos(a)*r}px),calc(-50% + ${Math.sin(a)*r+90}px))`,opacity:0}],{duration:rnd(900,1500)}).onfinish=()=>e.remove()}}
-function rain(n=40,dur=4000,z=90,set=EM){if(RM)return;for(let i=0;i<n;i++)setTimeout(()=>{const e=document.createElement('span');e.className='fx';e.style.zIndex=z;e.textContent=pick(set);e.style.cssText+=`left:${rnd(0,100)}vw;top:-40px;font-size:${rnd(16,34)}px`;document.body.appendChild(e);e.animate([{transform:'translateY(0) rotate(0)'},{transform:`translateY(${innerHeight+80}px) rotate(${rnd(-90,90)}deg)`}],{duration:rnd(dur*.6,dur),easing:'linear'}).onfinish=()=>e.remove()},i*dur/n)}
-setInterval(()=>{if(!document.hidden&&!$('#intro').classList.contains('out')===false)rain(1,9000,1)},600);
-/* music */
-const bgm=$('#bgm');bgm.volume=.6;
-bgm.addEventListener('error',()=>{$('#mus').title='Could not load audio/hypnotic.mp3'});
-const mUI=()=>$('#pl').classList.toggle('play',!bgm.paused);
-async function mPlay(){
-  try{
-    await bgm.play();
-    mUI();
-    $('#mus').title='Pause music';
-    return true;
-  }catch(err){
-    mUI();
-    $('#mus').title=err?.name==='NotAllowedError'?'Tap to allow music':'Music failed to load';
-    console.warn('Background music could not start:',err);
-    return false;
+(() => {
+  'use strict';
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hearts = ['♡', '♥', '✦', '🌸', '🎀', '✨', '🩷'];
+  const birthdayBits = ['🎂', '🎀', '✦', '♡', '🌸', '✨'];
+  const pick = list => list[Math.floor(Math.random() * list.length)];
+  const rand = (min, max) => min + Math.random() * (max - min);
+
+  const intro = $('#intro');
+  const track = $('#slides');
+  const topbar = $('#topbar');
+  const storyControls = $('#storyControls');
+  const progressTrack = $('#progressTrack');
+  const progressBar = $('#progressBar');
+  const pages = $$('.slide', track);
+  const prevButton = $('#prev');
+  const nextButton = $('#next');
+  const pageDots = $('#pageDots');
+  let activePage = 0;
+  let scrollFrame = 0;
+
+  function burst(x, y, count = 18, symbols = hearts) {
+    const total = reducedMotion ? Math.min(5, count) : count;
+    for (let index = 0; index < total; index += 1) {
+      const particle = document.createElement('span');
+      const angle = rand(0, Math.PI * 2);
+      const distance = rand(42, 145);
+      const dx = Math.cos(angle) * distance;
+      const dy = Math.sin(angle) * distance - 24;
+      particle.className = 'fx';
+      particle.textContent = pick(symbols);
+      particle.style.left = `${x}px`;
+      particle.style.top = `${y}px`;
+      particle.style.fontSize = `${rand(14, 27)}px`;
+      document.body.appendChild(particle);
+      const animation = particle.animate([
+        { transform: 'translate(-50%, -50%) scale(.3)', opacity: 1 },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(${rand(-35, 35)}deg)`, opacity: 0 }
+      ], { duration: reducedMotion ? 250 : rand(650, 1050), easing: 'cubic-bezier(.2,.7,.25,1)' });
+      animation.onfinish = () => particle.remove();
+    }
   }
-}
-let musicStartPending=false;
-const musicStartEvents=['pointerdown','touchstart','click','keydown'];
-function removeMusicStartListeners(){
-  musicStartEvents.forEach(type=>document.removeEventListener(type,startMusicOnFirstInteraction));
-}
-async function startMusicOnFirstInteraction(event){
-  if(event?.target?.closest?.('#mus'))return;
-  if(!bgm.paused){removeMusicStartListeners();return;}
-  if(musicStartPending)return;
-  musicStartPending=true;
-  const started=await mPlay();
-  musicStartPending=false;
-  if(started)removeMusicStartListeners();
-}
-musicStartEvents.forEach(type=>document.addEventListener(type,startMusicOnFirstInteraction,{passive:true}));
-$('#mus').onclick=()=>{if(bgm.paused)mPlay();else{bgm.pause();mUI();$('#mus').title='Play music'}};
-$('#vol').oninput=e=>bgm.volume=e.target.value/100;
-/* intro + birthday surprise */
-let taps=0;$('#heart').onclick=e=>{if(taps>=5)return;ac();pop();$$('#dots i')[taps++].classList.add('f');burst(...mid(e.currentTarget),taps<5?8:36);
-if(taps===5){chime();rain(50,3200,90,BD);setTimeout(()=>{$('#intro').classList.add('out');showBday()},1400)}};
-function showBday(){
-  const b=$('#bday');
-  b.classList.add('show');
-  b.setAttribute('aria-hidden','false');
-  chime();
-  rain(35,2800,96,BD);
-  setTimeout(()=>{
-    b.classList.remove('show');
-    b.setAttribute('aria-hidden','true');
-    startAuto();
-  },3800);
-}
-/* slider */
-const S=$('#slides'),N=$$('.sl').length;let cur=0,auto=true,timer;
-$('#pg').innerHTML='<i></i>'.repeat(N);const dots=$$('#pg i');
-const W=()=>S.clientWidth;function go(i,manual){cur=Math.max(0,Math.min(N-1,i));S.scrollTo({left:cur*W(),behavior:RM?'auto':'smooth'});if(manual)stopAuto()}
-S.addEventListener('scroll',()=>{const i=Math.round(S.scrollLeft/W());if(i!==cur||!dots[i].classList.contains('on')){cur=i;dots.forEach((d,k)=>d.classList.toggle('on',k===i));if(i===N-2)finale()}},{passive:true});
-dots.forEach((d,i)=>d.onclick=()=>go(i,1));$('#prev').onclick=()=>go(cur-1,1);$('#next').onclick=()=>go(cur+1,1);
-addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1,1);if(e.key==='ArrowLeft')go(cur-1,1)});
-S.addEventListener('touchstart',stopAuto,{passive:true});
-function startAuto(){auto=true;$('#auto').textContent='⏸';clearInterval(timer);timer=setInterval(()=>{if(cur>=N-1)return stopAuto();if(cur===N-2)return;go(cur+1)},7000)}
-function stopAuto(){auto=false;$('#auto').textContent='▶';clearInterval(timer)}
-$('#auto').onclick=()=>auto?stopAuto():startAuto();dots[0].classList.add('on');
-/* balloon */
-$('#bal').onclick=e=>{const b=e.currentTarget;b.classList.add('sq');setTimeout(()=>{pop();burst(...mid(b),50);b.hidden=true;$('#bats').hidden=false;$('#balmsg').textContent='hehe, got you ♡'},160)};
-/* cards */
-const R=[['🌷','you’re my smile'],['🧸','warm hugs only'],['✨','pure sparkle'],['🎀','so cute']];
-$('#cards').innerHTML=R.map(r=>`<button class="card"><div class="in"><div class="f">${r[0]}</div><div class="b">${r[1]}</div></div></button>`).join('');
-$$('.card').forEach(c=>c.onclick=()=>{c.classList.toggle('fp');pop()});
-/* game */
-let caught=0,done=false;const game=$('#game');
-setInterval(()=>{if(done||document.hidden||cur!==4)return;const h=document.createElement('button');h.className='gh';h.textContent=pick(['💗','💕','🩷','💖','🌸']);h.setAttribute('aria-label','Catch heart');h.style.left=rnd(2,84)+'%';game.appendChild(h);
-const a=h.animate([{transform:'translateY(0)'},{transform:'translateY(360px)'}],{duration:rnd(3000,4400),easing:'linear'});a.onfinish=()=>h.remove();
-h.onclick=()=>{if(h.dataset.c)return;h.dataset.c=1;a.cancel();burst(...mid(h),6);pop();h.remove();$('#cnt').textContent=Math.min(++caught,10);if(caught>=10&&!done){done=true;$('#gmsg').textContent='all love notes collected ♡';chime();rain(30,3000)}}},700);
-/* scratch */
-(function(){const cv=$('#cv'),c=cv.getContext('2d'),g=c.createLinearGradient(0,0,280,170);g.addColorStop(0,'#f6b3c8');g.addColorStop(1,'#d9a8ee');c.fillStyle=g;c.fillRect(0,0,280,170);c.font='22px serif';c.fillStyle='#fff8';for(let y=16;y<170;y+=32)for(let x=(y/32%2)*18+8;x<280;x+=36)c.fillText('♡',x,y+8);c.font='700 26px Caveat,cursive';c.fillStyle='#fff';c.textAlign='center';c.fillText('scratch me ♡',140,92);
-let dn=false,ok=false;const sc=e=>{if(!dn||ok)return;const r=cv.getBoundingClientRect();c.globalCompositeOperation='destination-out';c.beginPath();c.arc((e.clientX-r.left)*280/r.width,(e.clientY-r.top)*170/r.height,17,0,6.3);c.fill()};
-const chk=()=>{const d=c.getImageData(0,0,280,170).data;let n=0;for(let i=3;i<d.length;i+=16)if(!d[i])n++;if(n/(d.length/16)>.45&&!ok){ok=true;cv.style.opacity=0;chime();burst(...mid($('#scr')),30)}};
-cv.onpointerdown=e=>{dn=true;cv.setPointerCapture(e.pointerId);sc(e)};cv.onpointermove=sc;cv.onpointerup=cv.onpointercancel=()=>{dn=false;chk()}})();
-/* gallery */
-const G=['hearts','split','bows','maroon','bats'];$('#gal').innerHTML=G.map(g=>`<button aria-label="Open photo"><img loading="lazy" src="assets/${g}.jpg" alt="Cute cats"></button>`).join('');
-$$('#gal button').forEach((b,i)=>b.onclick=()=>{$('#lb img').src=`assets/${G[i]}.jpg`;$('#lb').classList.add('on')});$('#lb').onclick=()=>$('#lb').classList.remove('on');
-/* notes */
-const T=['you’re my calm 🌷','cutest human ever 🎀','stay a little longer ♡'];
-$('#nts').innerHTML=T.map((t,i)=>`<button aria-label="Open note ${i+1}">💌</button>`).join('');
-$$('#nts button').forEach((b,i)=>b.onclick=()=>{$$('#nts button').forEach(x=>x.classList.remove('o'));b.classList.add('o');b.textContent='💗';$('#note').textContent=T[i];chime();burst(...mid(b),12)});
-/* meter + hug */
-let ms=false;$('#mbtn').onclick=()=>{if(ms)return;ms=true;const p=$('#pct'),t0=performance.now();const f=n=>{const d=(n-t0)/1000,v=d<1.3?d/1.3*100:100+Math.pow(d-1.3,2.2)*900;p.textContent=Math.floor(v)+'%';if(d<3.6)requestAnimationFrame(f);else{p.textContent='∞%';$('#err').textContent='Error 404: too much cuteness detected.';chime();burst(...mid(p),24);ms=false}};requestAnimationFrame(f)};
-$('#hugb').onclick=()=>{$('#over').classList.add('on');chime();rain(60,3500,95);setTimeout(()=>$('#over').classList.remove('on'),3400)};$('#over').onclick=()=>$('#over').classList.remove('on');
-/* finale */
-let fd=false;function finale(){if(fd)return;fd=true;[['#bh',300],['#f1',1800],['#nm',3500],['#more',5000]].forEach(([s,t])=>setTimeout(()=>$(s).classList.add('v'),t));setTimeout(()=>rain(80,7000,90,BD),2500)}
-$('#more').onclick=()=>{chime();for(let i=0;i<4;i++)setTimeout(()=>{burst(innerWidth/2,innerHeight/2,40,['💗','💖','🩷','✨','🌸','🎂']);pop()},i*300);rain(80,3000,90,BD);setTimeout(()=>go(N-1),2600)};
-$('#replay').onclick=()=>{fd=false;go(0,1)};
+
+  function chime() {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      const context = new AudioContextClass();
+      const now = context.currentTime;
+      [784, 988, 1175].forEach((frequency, index) => {
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.type = 'sine';
+        oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(.0001, now + index * .08);
+        gain.gain.exponentialRampToValueAtTime(.07, now + index * .08 + .025);
+        gain.gain.exponentialRampToValueAtTime(.0001, now + index * .08 + .38);
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        oscillator.start(now + index * .08);
+        oscillator.stop(now + index * .08 + .4);
+      });
+      setTimeout(() => context.close(), 700);
+    } catch (_) {
+      // Audio feedback is optional; the interaction still works without it.
+    }
+  }
+
+  function updateNavigation(index) {
+    activePage = Math.max(0, Math.min(pages.length - 1, index));
+    $('#currentPage').textContent = String(activePage + 1).padStart(2, '0');
+    $('#pageTotal').textContent = String(pages.length).padStart(2, '0');
+    progressBar.style.width = `${((activePage + 1) / pages.length) * 100}%`;
+    prevButton.disabled = activePage === 0;
+    nextButton.disabled = activePage === pages.length - 1;
+    $$('.page-dot', pageDots).forEach((dot, dotIndex) => {
+      if (dotIndex === activePage) dot.setAttribute('aria-current', 'step');
+      else dot.removeAttribute('aria-current');
+    });
+    if (pages[activePage].id === 'gameSlide') startGameLoop();
+    else stopGameLoop();
+  }
+
+  function goToPage(index) {
+    const nextIndex = Math.max(0, Math.min(pages.length - 1, index));
+    pages[nextIndex].scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'nearest', inline: 'start' });
+    updateNavigation(nextIndex);
+  }
+
+  pageDots.innerHTML = pages.map((_, index) => `<button class="page-dot" type="button" aria-label="Go to page ${index + 1}"${index === 0 ? ' aria-current="step"' : ''}></button>`).join('');
+  $$('.page-dot', pageDots).forEach((dot, index) => dot.addEventListener('click', () => goToPage(index)));
+  prevButton.addEventListener('click', () => goToPage(activePage - 1));
+  nextButton.addEventListener('click', () => goToPage(activePage + 1));
+
+  track.addEventListener('scroll', () => {
+    cancelAnimationFrame(scrollFrame);
+    scrollFrame = requestAnimationFrame(() => {
+      const width = track.clientWidth || window.innerWidth;
+      updateNavigation(Math.round(track.scrollLeft / width));
+    });
+  }, { passive: true });
+  window.addEventListener('resize', () => goToPage(activePage));
+  window.addEventListener('keydown', event => {
+    if ($('#lightbox').hidden === false) {
+      if (event.key === 'Escape') closeLightbox();
+      return;
+    }
+    if ($('#hugOverlay').hidden === false) {
+      if (event.key === 'Escape') closeHug();
+      return;
+    }
+    if (event.target.matches('input, textarea, [contenteditable="true"]')) return;
+    if (event.key === 'ArrowRight') goToPage(activePage + 1);
+    if (event.key === 'ArrowLeft') goToPage(activePage - 1);
+  });
+  $('#pageTotal').textContent = String(pages.length).padStart(2, '0');
+
+  $('#start').addEventListener('click', event => {
+    const box = event.currentTarget.getBoundingClientRect();
+    burst(box.left + box.width / 2, box.top + box.height / 2, 25, birthdayBits);
+    intro.classList.add('is-dismissed');
+    intro.setAttribute('aria-hidden', 'true');
+    topbar.hidden = false;
+    storyControls.hidden = false;
+    progressTrack.hidden = false;
+    track.hidden = false;
+    requestAnimationFrame(() => {
+      track.focus({ preventScroll: true });
+      updateNavigation(0);
+    });
+    setTimeout(() => { intro.hidden = true; }, 760);
+  });
+
+  // Background audio is deliberately user-controlled; browsers may block autoplay.
+  const music = $('#bgm');
+  const musicButton = $('#musicBtn');
+  music.volume = .35;
+  musicButton.addEventListener('click', async () => {
+    if (music.paused) {
+      try {
+        await music.play();
+        musicButton.setAttribute('aria-pressed', 'true');
+        musicButton.setAttribute('aria-label', 'Pause background music');
+        musicButton.title = 'Pause background music';
+      } catch (_) {
+        musicButton.title = 'Music could not be played; try again';
+      }
+    } else {
+      music.pause();
+      musicButton.setAttribute('aria-pressed', 'false');
+      musicButton.setAttribute('aria-label', 'Play background music');
+      musicButton.title = 'Play background music';
+    }
+  });
+
+  // Flip-to-reveal compliment cards.
+  const compliments = [
+    { icon: '✧', title: 'The smile', text: 'It changes the mood in the room.' },
+    { icon: '♡', title: 'The style', text: 'Effortless. Very hard to compete with.' },
+    { icon: '✦', title: 'The presence', text: 'A little bit of pretty, a lot of impact.' }
+  ];
+  $('#cards').innerHTML = compliments.map((item, index) => `
+    <button class="compliment-card" type="button" aria-pressed="false" aria-label="Reveal compliment ${index + 1}">
+      <span class="compliment-icon" aria-hidden="true">${item.icon}</span>
+      <span class="compliment-title">${item.title}</span>
+      <span class="compliment-copy">${item.text}</span>
+    </button>`).join('');
+  $$('.compliment-card').forEach(card => card.addEventListener('click', event => {
+    const opening = card.getAttribute('aria-pressed') !== 'true';
+    card.setAttribute('aria-pressed', String(opening));
+    if (opening) {
+      const box = card.getBoundingClientRect();
+      burst(box.left + box.width / 2, box.top + box.height / 2, 7, ['♡', '✦', '✨']);
+      chime();
+    }
+  }));
+
+  // Balloon pop.
+  $('#balloon').addEventListener('click', event => {
+    const balloon = event.currentTarget;
+    if (balloon.disabled) return;
+    balloon.disabled = true;
+    balloon.classList.add('is-popped');
+    const box = balloon.getBoundingClientRect();
+    setTimeout(() => {
+      balloon.hidden = true;
+      $('#balloonReveal').hidden = false;
+      $('#balloonHint').hidden = true;
+      burst(box.left + box.width / 2, box.top + box.height / 2, 24, birthdayBits);
+      chime();
+    }, reducedMotion ? 20 : 330);
+  });
+
+  // Catch 10 hearts. Only runs while its slide is visible.
+  const game = $('#game');
+  let caught = 0;
+  let gameFinished = false;
+  let gameTimer = 0;
+  function stopGameLoop() {
+    if (gameTimer) window.clearInterval(gameTimer);
+    gameTimer = 0;
+  }
+  function spawnHeart() {
+    if (gameFinished || activePage !== pages.findIndex(page => page.id === 'gameSlide')) return;
+    const heart = document.createElement('button');
+    heart.className = 'falling-heart';
+    heart.type = 'button';
+    heart.textContent = pick(['♡', '♥', '🩷', '🌸', '✦']);
+    heart.setAttribute('aria-label', 'Catch this birthday heart');
+    heart.style.left = `${rand(4, 86)}%`;
+    game.appendChild(heart);
+    const fall = heart.animate([
+      { transform: 'translateY(0) rotate(-8deg)', opacity: 0 },
+      { transform: 'translateY(18px) rotate(0)', opacity: 1, offset: .08 },
+      { transform: `translateY(${game.clientHeight + 75}px) rotate(${rand(-28, 28)}deg)`, opacity: .8 }
+    ], { duration: reducedMotion ? 3300 : rand(2400, 3900), easing: 'linear' });
+    fall.onfinish = () => heart.remove();
+    heart.addEventListener('click', () => {
+      if (heart.dataset.caught) return;
+      heart.dataset.caught = 'true';
+      fall.cancel();
+      const box = heart.getBoundingClientRect();
+      burst(box.left + box.width / 2, box.top + box.height / 2, 5, ['♡', '✦', '✨']);
+      heart.remove();
+      caught += 1;
+      $('#caught').textContent = String(caught);
+      if (caught >= 10) {
+        gameFinished = true;
+        stopGameLoop();
+        $('#gameMessage').textContent = 'Collected every one. Naturally.';
+        chime();
+        burst(innerWidth / 2, innerHeight / 2, 30, birthdayBits);
+      }
+    }, { once: true });
+  }
+  function startGameLoop() {
+    if (gameTimer || gameFinished) return;
+    gameTimer = window.setInterval(spawnHeart, 820);
+  }
+
+  // Scratch card; works with mouse, touch, and stylus.
+  (() => {
+    const canvas = $('#scratchCanvas');
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    const gradient = context.createLinearGradient(0, 0, canvas.width, canvas.height);
+    gradient.addColorStop(0, '#d99aad');
+    gradient.addColorStop(.52, '#c47b96');
+    gradient.addColorStop(1, '#e9bed0');
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = 'rgba(255,255,255,.4)';
+    context.font = '27px Georgia';
+    for (let y = 34; y < canvas.height; y += 64) {
+      for (let x = 28 + (y % 2) * 24; x < canvas.width; x += 62) context.fillText('♡', x, y);
+    }
+    context.fillStyle = '#fffaf8';
+    context.font = '700 34px Caveat, cursive';
+    context.textAlign = 'center';
+    context.fillText('scratch here', canvas.width / 2, canvas.height / 2 + 10);
+    context.globalCompositeOperation = 'destination-out';
+    let scratching = false;
+    let revealed = false;
+    function scratch(event) {
+      if (!scratching || revealed) return;
+      const box = canvas.getBoundingClientRect();
+      const x = (event.clientX - box.left) * canvas.width / box.width;
+      const y = (event.clientY - box.top) * canvas.height / box.height;
+      context.beginPath();
+      context.arc(x, y, 26, 0, Math.PI * 2);
+      context.fill();
+    }
+    function checkReveal() {
+      if (revealed || !scratching) return;
+      scratching = false;
+      const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+      let clear = 0;
+      let samples = 0;
+      for (let alpha = 3; alpha < data.length; alpha += 32) {
+        samples += 1;
+        if (data[alpha] < 30) clear += 1;
+      }
+      if (clear / samples > .38) {
+        revealed = true;
+        canvas.classList.add('is-cleared');
+        const box = canvas.getBoundingClientRect();
+        burst(box.left + box.width / 2, box.top + box.height / 2, 18, birthdayBits);
+        chime();
+      }
+    }
+    canvas.addEventListener('pointerdown', event => {
+      if (revealed) return;
+      scratching = true;
+      canvas.setPointerCapture(event.pointerId);
+      scratch(event);
+    });
+    canvas.addEventListener('pointermove', scratch);
+    canvas.addEventListener('pointerup', checkReveal);
+    canvas.addEventListener('pointercancel', checkReveal);
+  })();
+
+  // Small cat sticker gallery with keyboard-friendly modal preview.
+  const galleryItems = [
+    { file: 'hearts', label: 'Two cats with tiny hearts' },
+    { file: 'split', label: 'A sweet little cat illustration' },
+    { file: 'bows', label: 'Two dressed-up cats with a bow' },
+    { file: 'maroon', label: 'A cute cat sticker' },
+    { file: 'bats', label: 'Two little bat-costume cats' }
+  ];
+  $('#gallery').innerHTML = galleryItems.map((item, index) => `
+    <button class="gallery-button" type="button" aria-label="View sticker ${index + 1}: ${item.label}">
+      <img src="assets/${item.file}.jpg" alt="${item.label}" loading="lazy">
+      <span>little lovely thing</span>
+    </button>`).join('');
+  const lightbox = $('#lightbox');
+  const lightboxImage = $('#lightboxImage');
+  function closeLightbox() {
+    lightbox.hidden = true;
+    lightboxImage.src = '';
+  }
+  $$('.gallery-button').forEach((button, index) => button.addEventListener('click', () => {
+    lightboxImage.src = `assets/${galleryItems[index].file}.jpg`;
+    lightboxImage.alt = galleryItems[index].label;
+    lightbox.hidden = false;
+    $('#closeLightbox').focus();
+  }));
+  $('#closeLightbox').addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', event => { if (event.target === lightbox) closeLightbox(); });
+
+  // Choose an envelope to reveal one of the birthday notes.
+  const notes = [
+    'Your laugh has a way of making people stay a little longer.',
+    'You make lovely look wonderfully easy.',
+    'Official birthday rule: extra dessert, no explanations.'
+  ];
+  $('#notes').innerHTML = notes.map((_, index) => `<button class="envelope-button" type="button" aria-label="Open birthday note ${index + 1}" aria-pressed="false">✉</button>`).join('');
+  $$('.envelope-button').forEach((button, index) => button.addEventListener('click', () => {
+    $$('.envelope-button').forEach(item => item.setAttribute('aria-pressed', 'false'));
+    button.setAttribute('aria-pressed', 'true');
+    $('#noteReveal').textContent = notes[index];
+    const box = button.getBoundingClientRect();
+    burst(box.left + box.width / 2, box.top + box.height / 2, 8, ['♡', '✦']);
+    chime();
+  }));
+
+  // A deliberately playful, non-serious birthday meter.
+  $('#measure').addEventListener('click', event => {
+    const button = event.currentTarget;
+    if (button.disabled) return;
+    button.disabled = true;
+    const meter = $('#meter');
+    const copy = $('#meterCopy');
+    const startTime = performance.now();
+    const duration = reducedMotion ? 150 : 1050;
+    function tick(now) {
+      const portion = Math.min(1, (now - startTime) / duration);
+      meter.textContent = `${Math.round(portion * 100)}%`;
+      if (portion < 1) requestAnimationFrame(tick);
+      else {
+        meter.textContent = '∞%';
+        copy.textContent = 'As much as you want. It’s your day.';
+        const box = meter.getBoundingClientRect();
+        burst(box.left + box.width / 2, box.top + box.height / 2, 20, birthdayBits);
+        chime();
+      }
+    }
+    requestAnimationFrame(tick);
+  });
+
+  // Hug overlay and return to the story.
+  const hugOverlay = $('#hugOverlay');
+  function closeHug() { hugOverlay.hidden = true; }
+  $('#hug').addEventListener('click', () => {
+    hugOverlay.hidden = false;
+    $('#closeHug').focus();
+    chime();
+    burst(innerWidth / 2, innerHeight / 2, 24, ['♡', '♥', '🩷', '✨']);
+  });
+  $('#closeHug').addEventListener('click', closeHug);
+  hugOverlay.addEventListener('click', event => { if (event.target === hugOverlay) closeHug(); });
+
+  // The final slide's Instagram link is a deliberate, user-initiated handoff.
+  $('#lastNote').addEventListener('click', () => {
+    const box = $('#lastNote').getBoundingClientRect();
+    burst(box.left + box.width / 2, box.top + box.height / 2, 24, birthdayBits);
+    chime();
+    setTimeout(() => goToPage(pages.length - 1), reducedMotion ? 50 : 360);
+  });
+  $('#replay').addEventListener('click', () => goToPage(0));
+
+  // Keep the profile link pointed at the exact address provided by the user.
+  const instagramLink = $('#instagramLink');
+  instagramLink.addEventListener('click', () => {
+    const box = instagramLink.getBoundingClientRect();
+    burst(box.left + box.width / 2, box.top + box.height / 2, 9, ['♡', '✦']);
+  });
+})();
