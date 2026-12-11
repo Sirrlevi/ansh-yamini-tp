@@ -34,7 +34,7 @@ const bundledJs = jsFiles.map((file) => readFileSync('dist/assets/' + file, 'utf
 assert.match(bundledJs, /proposalYes/, 'Proposal answer handler is missing from production JS');
 assert.match(bundledJs, /goToProposal/, 'Proposal navigation handler is missing from production JS');
 assert.match(bundledJs, /musicBtn/, 'Music controls are missing from production JS');
-assert.match(bundledJs, /reactToSlide/, 'Mascot slide reactions are missing from production JS');
+assert.match(bundledJs, /the little note begins/, 'Mascot slide reactions are missing from production JS');
 assert.match(bundledJs, /Math\.atan2/, 'Fallback eye tracking is missing from production JS');
 
 console.log('Production browser bundles verified: proposal interactions, music player, React mascot, and fallback mascot are all included.');
