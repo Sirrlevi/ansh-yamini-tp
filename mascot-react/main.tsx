@@ -11,7 +11,7 @@ if (mountNode) {
       variant="classic"
       wandering
       emotes
-      label="Yamini’s little white bear mascot"
+      label="Little white bear mascot"
     />,
   );
 }
