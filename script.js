@@ -527,22 +527,21 @@
 
   // Give each answer the same respect. No guilt, pressure, or forced follow-up.
   const proposalResponse = $('#proposalResponse');
-  function answerProposal(message, mood, symbols) {
+  function answerProposal(message, symbols) {
     proposalResponse.textContent = message;
     proposalResponse.hidden = false;
     const box = proposalResponse.getBoundingClientRect();
     if (symbols) burst(box.left + box.width / 2, box.top + box.height / 2, 18, symbols);
     chime();
-    window.YaminiMascot?.react(mood, { message: mood === 'love' ? 'you just made me smile ♡' : 'thank you for being honest' });
   }
   $('#proposalYes').addEventListener('click', () => {
-    answerProposal('You just made me smile. Let’s plan something nice together — no rush, just something we can both look forward to. ♡', 'love', ['♡', '♥', '🩷', '✨']);
+    answerProposal('You just made me smile. Let’s plan something nice together — no rush, just something we can both look forward to. ♡', ['♡', '♥', '🩷', '✨']);
   });
   $('#proposalMaybe').addEventListener('click', () => {
-    answerProposal('That’s completely okay. Take all the time you need. You don’t owe me an answer right now. ♡', 'thinking', ['♡', '✦']);
+    answerProposal('That’s completely okay. Take all the time you need. You don’t owe me an answer right now. ♡', ['♡', '✦']);
   });
   $('#proposalNo').addEventListener('click', () => {
-    answerProposal('Thank you for being honest with me. I respect how you feel, and I won’t make it awkward. ♡', 'shy', ['♡']);
+    answerProposal('Thank you for being honest with me. I respect how you feel, and I won’t make it awkward. ♡', ['♡']);
   });
 
   // Continue to the final reassurance page, or replay the note from the beginning.
