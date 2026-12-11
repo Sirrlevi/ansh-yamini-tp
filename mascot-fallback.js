@@ -434,7 +434,7 @@
     const slide = active.slide;
     const heading = (slide.querySelector('h1,h2,h3')?.textContent || '').toLowerCase();
     const category = [
-      'birthday', 'compliment', 'balloon', 'game', 'scratch',
+      'proposal', 'question', 'compliment', 'balloon', 'game', 'scratch',
       'sticker', 'gallery', 'note', 'attention', 'celebration'
     ].find((word) => (slide.id + ' ' + heading + ' ' + slide.textContent).toLowerCase().includes(word));
 
@@ -508,7 +508,7 @@
       if (hoverTarget.classList.contains('gallery-button')) react('gallery', { message: 'ooh, look at these little things ♡' });
       else if (hoverTarget.classList.contains('compliment-card')) react('shy', { message: 'you are making me blush' });
       else if (hoverTarget.id === 'balloon') react('curious', { message: 'are we popping that?' });
-      else if (hoverTarget.id === 'measure') react('thinking', { message: 'calculating birthday love...' });
+      else if (hoverTarget.id === 'measure') react('thinking', { message: 'trying to find the right words...' });
       else if (hoverTarget.classList.contains('envelope-button')) react('notes', { message: 'a tiny secret note?' });
       lastActionAt = Date.now();
     } else if (!hoverTarget) {

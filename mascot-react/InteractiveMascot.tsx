@@ -273,7 +273,7 @@ export function InteractiveMascot({
         if (hovered.classList.contains('gallery-button')) reactRef.current('gallery', { message: 'ooh, look at these little things ♡' });
         else if (hovered.classList.contains('compliment-card')) reactRef.current('shy', { message: 'you are making me blush' });
         else if (hovered.id === 'balloon') reactRef.current('curious', { message: 'are we popping that?' });
-        else if (hovered.id === 'measure') reactRef.current('thinking', { message: 'calculating birthday love...' });
+        else if (hovered.id === 'measure') reactRef.current('thinking', { message: 'trying to find the right words...' });
         else if (hovered.classList.contains('envelope-button')) reactRef.current('notes', { message: 'a tiny secret note?' });
       } else if (!hovered) {
         lastHoverTargetRef.current = null;
@@ -440,7 +440,7 @@ export function InteractiveMascot({
           7: { type: 'notes', message: 'a little note worth keeping ♡' },
           8: { type: 'thinking', message: 'let me calculate the love...' },
           9: { type: 'shy', message: 'your answer, whenever you are ready ♡' },
-          10: { type: 'love', message: 'the celebration continues ♡' },
+          10: { type: 'love', message: 'a little heart, whatever you choose ♡' },
         };
         const reaction = slideMessages[nextIndex];
         if (reaction) react(reaction.type, { message: reaction.message });
@@ -455,7 +455,7 @@ export function InteractiveMascot({
     };
   }, [react, visible]);
 
-  // React to meaningful controls elsewhere on the birthday page.
+  // React to meaningful controls elsewhere on the proposal page.
   useEffect(() => {
     if (!visible) return;
     const onClick = (event: MouseEvent) => {
