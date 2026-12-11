@@ -66,6 +66,10 @@ const REACTIONS: Record<string, { mood: MascotMood; messages: string[] }> = {
   shy: { mood: 'shy', messages: ['oh stop, you are making me blush', 'well... thank you ♡', 'hehe, shy now'] },
   thinking: { mood: 'thinking', messages: ['hmm, let me think', 'one tiny thought...', 'i have a feeling about this'] },
   wave: { mood: 'wave', messages: ['this way!', 'come along ♡', 'on to the next little thing'] },
+  gallery: { mood: 'love', messages: ['these are ridiculously cute', 'which one is your favourite?', 'tiny sticker appreciation club'] },
+  notes: { mood: 'shy', messages: ['a little note worth keeping ♡', 'that one is worth keeping', 'i like this part'] },
+  game: { mood: 'celebrate', messages: ['quick, catch it!', 'you are getting good at this', 'another one!'] },
+  music: { mood: 'happy', messages: ['oh, this song', 'little soundtrack moment ♡', 'i approve of this one'] },
   tap: { mood: 'love', messages: ['boop!', 'you found me', 'one heart for you', 'hehe ♡'] },
 };
 
@@ -89,6 +93,8 @@ export function InteractiveMascot({
   const mascotRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const lastPointerRef = useRef({ x: 0, y: 0, time: 0 });
+  const lastHoverTargetRef = useRef<Element | null>(null);
+  const lastHoverAtRef = useRef(0);
   const machineStateRef = useRef<MascotState>('IDLE');
   const lastReactionRef = useRef(0);
   const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -177,6 +183,9 @@ export function InteractiveMascot({
     }, 3200));
   }, [setMood, spawnHearts]);
 
+  const reactRef = useRef(react);
+  reactRef.current = react;
+
   const show = useCallback(() => {
     setHasAppeared(true);
     setVisible(true);
@@ -254,6 +263,21 @@ export function InteractiveMascot({
       const elapsed = Math.max(1, now - previous.time);
       const speed = Math.hypot(event.clientX - previous.x, event.clientY - previous.y) / elapsed;
       lastPointerRef.current = { x: event.clientX, y: event.clientY, time: now };
+
+      const hovered = event.target instanceof Element
+        ? event.target.closest('.gallery-button, .compliment-card, #balloon, #measure, .envelope-button')
+        : null;
+      if (hovered && hovered !== lastHoverTargetRef.current && Date.now() - lastHoverAtRef.current > 1200) {
+        lastHoverTargetRef.current = hovered;
+        lastHoverAtRef.current = Date.now();
+        if (hovered.classList.contains('gallery-button')) reactRef.current('gallery', { message: 'ooh, look at these little things ♡' });
+        else if (hovered.classList.contains('compliment-card')) reactRef.current('shy', { message: 'you are making me blush' });
+        else if (hovered.id === 'balloon') reactRef.current('curious', { message: 'are we popping that?' });
+        else if (hovered.id === 'measure') reactRef.current('thinking', { message: 'calculating birthday love...' });
+        else if (hovered.classList.contains('envelope-button')) reactRef.current('notes', { message: 'a tiny secret note?' });
+      } else if (!hovered) {
+        lastHoverTargetRef.current = null;
+      }
 
       clearTimer(trackingResetTimerRef.current);
       if (distance < 205) {
@@ -391,18 +415,43 @@ export function InteractiveMascot({
     window.addEventListener('scroll', onScroll, { passive: true });
     const slides = document.getElementById('slides');
     let lastSlideOffset = slides?.scrollLeft ?? 0;
+    let lastSlideIndex = slides
+      ? Math.round(slides.scrollLeft / Math.max(slides.clientWidth, 1))
+      : 0;
+    let slideReactionTimer: ReturnType<typeof setTimeout> | null = null;
     const onSlidesScroll = () => {
       if (!slides) return;
       const nextOffset = slides.scrollLeft;
-      if (Math.abs(nextOffset - lastSlideOffset) < 8) return;
+      const nextIndex = Math.round(nextOffset / Math.max(slides.clientWidth, 1));
+      if (nextIndex === lastSlideIndex || Math.abs(nextOffset - lastSlideOffset) < 8) return;
       const direction = nextOffset > lastSlideOffset ? 'next' : 'previous';
       lastSlideOffset = nextOffset;
-      react('wave', { message: direction === 'next' ? 'one page at a time ♡' : 'looking back?' });
+      lastSlideIndex = nextIndex;
+      clearTimer(slideReactionTimer);
+      slideReactionTimer = setTimeout(() => {
+        const slideMessages: Record<number, { type: string; message: string }> = {
+          0: { type: 'hello', message: 'the birthday story begins ♡' },
+          1: { type: 'wave', message: 'today is all about you' },
+          2: { type: 'shy', message: 'you are making me blush too' },
+          3: { type: 'curious', message: 'wait... a balloon!' },
+          4: { type: 'game', message: 'quick, catch a little sparkle!' },
+          5: { type: 'curious', message: 'what is hiding underneath?' },
+          6: { type: 'gallery', message: 'tiny sticker appreciation club' },
+          7: { type: 'notes', message: 'a little note worth keeping ♡' },
+          8: { type: 'thinking', message: 'let me calculate the love...' },
+          9: { type: 'love', message: 'one more little birthday hug ♡' },
+          10: { type: 'love', message: 'the celebration continues ♡' },
+        };
+        const reaction = slideMessages[nextIndex];
+        if (reaction) react(reaction.type, { message: reaction.message });
+        else react('wave', { message: direction === 'next' ? 'one page at a time ♡' : 'looking back?' });
+      }, 180);
     };
     slides?.addEventListener('scroll', onSlidesScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
       slides?.removeEventListener('scroll', onSlidesScroll);
+      clearTimer(slideReactionTimer);
     };
   }, [react, visible]);
 
@@ -418,11 +467,19 @@ export function InteractiveMascot({
       const labelText = text.toLowerCase();
       const now = Date.now();
       if (now - lastReactionRef.current < 950) return;
-      if (/hug|embrace/.test(labelText)) react('love');
-      else if (/balloon|pop|wish|heart|catch|collect/.test(labelText)) react('success');
-      else if (/music|song|playlist/.test(labelText)) react('cute', { message: 'a little soundtrack for the moment ♡' });
-      else if (/note|envelope|scratch|reveal/.test(labelText)) react('love', { message: 'something sweet, just for you' });
+      const slide = control.closest('.slide');
+      const slideIndex = slide ? Array.from(document.querySelectorAll('.slide')).indexOf(slide) : -1;
+      if (control.classList.contains('gallery-button')) react('gallery');
+      else if (control.classList.contains('compliment-card')) react('shy');
+      else if (/hug|embrace/.test(labelText)) react('love');
+      else if (/balloon|pop|wish/.test(labelText) || control.id === 'balloon') react('success');
+      else if (/catch|collect|heart/.test(labelText) || slideIndex === 4) react('game');
+      else if (/music|song|playlist/.test(labelText) || control.id === 'musicBtn') react('music');
+      else if (/scratch|reveal/.test(labelText) || slideIndex === 5) react('curious', { message: 'ooh, what is hiding here?' });
+      else if (/note|envelope/.test(labelText) || slideIndex === 7) react('notes');
+      else if (/measure/.test(labelText) || control.id === 'measure') react('thinking');
       else if (/next|previous|page|replay|continue/.test(labelText)) react('wave');
+      else return;
       lastReactionRef.current = now;
     };
     document.addEventListener('click', onClick);
