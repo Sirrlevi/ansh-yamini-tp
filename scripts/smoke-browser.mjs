@@ -5,7 +5,7 @@ import { Window } from 'happy-dom';
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 const script = await readFile(new URL('../script.js', import.meta.url), 'utf8');
 const names = JSON.parse(await readFile(new URL('../names.json', import.meta.url), 'utf8'));
-assert.deepEqual(Object.keys(names).sort(), ['credits', 'proposedBy', 'proposalFor'], 'names.json must contain only the three name fields');
+assert.deepEqual(Object.keys(names).sort(), ['credits', 'proposalFor', 'proposedBy'], 'names.json must contain only the three name fields');
 const testNames = {
   proposedBy: names.proposedBy + ' Test',
   proposalFor: names.proposalFor + ' Test',
