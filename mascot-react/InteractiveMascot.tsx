@@ -558,26 +558,14 @@ export function InteractiveMascot({
               animate={{ y: mood === 'curious' ? -2 : 0, scale: mood === 'love' ? 1.015 : 1 }}
               transition={{ type: 'spring', stiffness: 170, damping: 16, mass: 0.55 }}
             >
-              <motion.g
-                className="ym-ear-left ym-ear-inner"
-                id={id + '-ear-left'}
-                animate={{ rotate: [0, -3, 0] }}
-                transition={{ duration: 4.6, repeat: Infinity, ease: 'easeInOut' }}
-                style={{ transformBox: 'fill-box', transformOrigin: '80% 88%' }}
-              >
+              <g className="ym-ear-left ym-ear-inner" id={id + '-ear-left'}>
                 <path d="M60 62C43 54 42 34 55 22c12-11 31-5 36 12" fill="#fffdfb" stroke="#402626" strokeWidth="7" strokeLinejoin="round" />
                 <path d="M66 48c-8-5-8-14-2-18 6-4 13 0 15 8" fill="#f5b9c5" />
-              </motion.g>
-              <motion.g
-                className="ym-ear-right ym-ear-inner"
-                id={id + '-ear-right'}
-                animate={{ rotate: [0, 2, 0] }}
-                transition={{ duration: 5.1, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
-                style={{ transformBox: 'fill-box', transformOrigin: '20% 88%' }}
-              >
+              </g>
+              <g className="ym-ear-right ym-ear-inner" id={id + '-ear-right'}>
                 <path d="M150 36c10-15 31-17 43-4 12 13 8 34-7 43" fill="#fffdfb" stroke="#402626" strokeWidth="7" strokeLinejoin="round" />
                 <path d="M166 42c7-6 16-4 19 3 3 7-2 13-9 15" fill="#f5b9c5" />
-              </motion.g>
+              </g>
 
               {variant === 'sweetheart' && (
                 <g id={id + '-bow'}>
