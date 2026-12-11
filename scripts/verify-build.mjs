@@ -35,7 +35,7 @@ assert.match(fallback, /scheduleWander/, 'Fallback wandering is missing');
 
 const script = readFileSync('dist/script.js', 'utf8');
 assert.match(script, /\$\$\('\.selected-name'\)\.forEach/, 'Name update must iterate the full selected-name collection');
-assert.doesNotMatch(script, /\$\('\.selected-name'\)\.forEach/, 'Single-element querySelector cannot be used with forEach');
+assert.doesNotMatch(script, /(?<!\$)\$\('\.selected-name'\)\.forEach/, 'Single-element querySelector cannot be used with forEach');
 for (const id of ['proposalYes', 'proposalMaybe', 'proposalNo', 'goToProposal']) {
   assert.ok(script.includes(id), 'Proposal interaction missing from script: ' + id);
 }
