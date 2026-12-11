@@ -25,7 +25,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="mascot.css">
 </head>
 <body>
   <div class="intro" id="intro" aria-label="Birthday surprise introduction">
@@ -195,10 +194,10 @@
     <img id="lightboxImage" alt="">
   </div>
 
-  <div id="yamini-mascot-root" hidden></div>
+  <div id="yamini-mascot-root"></div>
 
   <audio id="bgm" loop preload="none"></audio>
   <script src="script.js"></script>
-  <script src="mascot.js"></script>
+  <script type="module" src="./mascot-react/main.tsx"></script>
 </body>
 </html>
