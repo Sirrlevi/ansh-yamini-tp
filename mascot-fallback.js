@@ -23,6 +23,7 @@
   let slideIndex = 0;
   let lastSlideReaction = 0;
   let lastActionAt = 0;
+  let lastHoverTarget = null;
   let lastPointer = { x: 0, y: 0, time: 0 };
   let drag = null;
   let rafId = 0;
@@ -287,6 +288,7 @@
     if (wasDrag) {
       setState('IDLE', 'happy');
       say('wheee, new spot ♡');
+      scheduleWander();
       return;
     }
     react('tap');
@@ -451,10 +453,6 @@
 
   const onPointerMove = (event) => {
     if (!root || !visible) return;
-    if (drag && drag.id === event.pointerId) {
-      onBearPointerMove(event);
-      return;
-    }
     const rect = root.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height * 0.43;
@@ -499,6 +497,21 @@
     }
     root.classList.toggle('is-pointing', state.eyesWide);
     root.classList.toggle('is-near-cursor', distance < 150);
+
+    const hoverTarget = event.target instanceof Element
+      ? event.target.closest('.gallery-button, .compliment-card, #balloon, #measure, .envelope-button')
+      : null;
+    if (hoverTarget && hoverTarget !== lastHoverTarget && Date.now() - lastActionAt > 1200) {
+      lastHoverTarget = hoverTarget;
+      if (hoverTarget.classList.contains('gallery-button')) react('gallery', { message: 'ooh, look at these little things ♡' });
+      else if (hoverTarget.classList.contains('compliment-card')) react('shy', { message: 'you are making me blush' });
+      else if (hoverTarget.id === 'balloon') react('curious', { message: 'are we popping that?' });
+      else if (hoverTarget.id === 'measure') react('thinking', { message: 'calculating birthday love...' });
+      else if (hoverTarget.classList.contains('envelope-button')) react('notes', { message: 'a tiny secret note?' });
+      lastActionAt = Date.now();
+    } else if (!hoverTarget) {
+      lastHoverTarget = null;
+    }
   };
 
   const onPointerLeave = () => {
