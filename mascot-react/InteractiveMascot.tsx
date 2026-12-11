@@ -81,7 +81,7 @@ const clamp = (value: number, min: number, max: number) =>
 export function InteractiveMascot({
   initiallyVisible = true,
   variant = 'classic',
-  label = 'Yamini’s little bear mascot',
+  label = 'Little white bear mascot',
   wandering = true,
   emotes = true,
   onMoodChange,
