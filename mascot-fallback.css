@@ -1,0 +1,89 @@
+.ym-static-mascot {
+  position: fixed;
+  z-index: 1250;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(88px + env(safe-area-inset-bottom));
+  width: clamp(108px, 15vw, 154px);
+  pointer-events: none;
+  isolation: isolate;
+  filter: drop-shadow(0 9px 10px rgba(75, 43, 55, .12));
+}
+.ym-static-mascot__bear {
+  position: relative;
+  width: 100%;
+  pointer-events: auto;
+  transform-origin: 50% 90%;
+  animation: ym-static-breathe 3.6s ease-in-out infinite;
+}
+.ym-static-mascot__tap {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ym-static-mascot__svg { display:block;width:100%;height:auto;overflow:visible; }
+.ym-static-mascot__bubble {
+  position:absolute;right:-4px;bottom:calc(100% - 4px);z-index:4;
+  width:min(190px,72vw);padding:9px 12px;border:1px solid #e7c4cf;
+  border-radius:15px 15px 5px 15px;background:rgba(255,253,252,.98);
+  box-shadow:0 8px 24px rgba(91,51,67,.12);color:#76515e;
+  font:600 12px/1.35 "DM Sans",system-ui,sans-serif;text-align:center;
+  opacity:0;visibility:hidden;transform:translateY(6px) scale(.96);
+  transition:opacity .2s ease,transform .2s ease,visibility .2s ease;
+  pointer-events:none;
+}
+.ym-static-mascot__bubble.is-open {opacity:1;visibility:visible;transform:translateY(0) scale(1)}
+.ym-static-mascot__bubble::after {
+  content:"";position:absolute;right:17px;bottom:-7px;width:12px;height:12px;
+  border-right:1px solid #e7c4cf;border-bottom:1px solid #e7c4cf;
+  background:#fffdfc;transform:rotate(45deg);
+}
+.ym-static-mascot__hide {
+  position:absolute;top:2%;right:1%;z-index:6;width:24px;height:24px;
+  border:1px solid #e3c7d0;border-radius:50%;background:#fffdfb;color:#8a6270;
+  font:17px/1 system-ui;cursor:pointer;opacity:.45;pointer-events:auto;
+}
+.ym-static-mascot:hover .ym-static-mascot__hide {opacity:1}
+.ym-static-mascot__hint {
+  position:absolute;right:5px;bottom:0;padding:3px 7px;border:1px solid #ead6de;
+  border-radius:99px;background:#fffdfb;color:#a16d7e;
+  font:9px/1.2 "DM Sans",system-ui,sans-serif;pointer-events:none;
+  transform:translateY(25%);opacity:.8;
+}
+.ym-static-mascot__heart {
+  position:absolute;z-index:5;bottom:38%;left:50%;color:#df7891;
+  font:20px/1 Georgia,serif;pointer-events:none;
+  animation:ym-static-heart 1.25s cubic-bezier(.2,.65,.25,1) forwards;
+}
+.ym-static-mascot__emote {
+  position:absolute;top:0;left:46%;z-index:5;font-size:25px;pointer-events:none;
+  animation:ym-static-emote 1.6s ease-out forwards;
+}
+.ym-static-mascot__reopen {
+  position:fixed;right:13px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:1250;
+  width:48px;height:48px;border:1px solid #e9cbd5;border-radius:50%;
+  background:#fffaf9;color:#cf6f89;box-shadow:0 7px 22px rgba(91,51,67,.16);
+  font:31px/1 Georgia,serif;cursor:pointer;
+}
+.ym-static-mascot[data-mood="happy"] .ym-static-mascot__head,
+.ym-static-mascot[data-mood="love"] .ym-static-mascot__head,
+.ym-static-mascot[data-mood="celebrate"] .ym-static-mascot__head {transform:rotate(-2deg) translateY(-2px)}
+.ym-static-mascot[data-mood="shy"] .ym-static-mascot__cheeks {opacity:1;filter:saturate(1.7)}
+.ym-static-mascot[data-mood="sleepy"] .ym-static-mascot__eyes-open {opacity:0}
+.ym-static-mascot[data-mood="sleepy"] .ym-static-mascot__eyes-closed {opacity:1}
+.ym-static-mascot[data-mood="love"] .ym-static-mascot__hug-heart {opacity:1;transform:scale(1)}
+.ym-static-mascot[data-mood="wave"] .ym-static-mascot__right-arm {transform:rotate(-25deg)}
+.ym-static-mascot[data-mood="celebrate"] .ym-static-mascot__bear {animation:ym-static-hop .55s ease-in-out infinite alternate}
+.ym-static-mascot.is-booped .ym-static-mascot__bear {animation:ym-static-boop .38s ease}
+.ym-static-mascot.is-walking .ym-static-mascot__bear {animation:ym-static-walk .42s ease-in-out infinite alternate}
+@keyframes ym-static-breathe {0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.018)}}
+@keyframes ym-static-hop {from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-8px) rotate(2deg)}}
+@keyframes ym-static-walk {from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-3px) rotate(3deg)}}
+@keyframes ym-static-boop {0%,100%{transform:scale(1)}35%{transform:scale(.92) rotate(-3deg)}70%{transform:scale(1.06) rotate(2deg)}}
+@keyframes ym-static-heart {0%{opacity:0;transform:translate(-50%,8px) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)), -90px) scale(1.15) rotate(var(--rot))}}
+@keyframes ym-static-emote {0%{opacity:0;transform:translateY(8px) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-58px) scale(1.1)}}
+@media(max-width:520px){.ym-static-mascot{right:7px;bottom:calc(78px + env(safe-area-inset-bottom));width:clamp(94px,26vw,120px)}.ym-static-mascot__bubble{width:min(172px,66vw);font-size:11px}.ym-static-mascot__hide{opacity:.65}.ym-static-mascot__reopen{right:10px;bottom:calc(80px + env(safe-area-inset-bottom));width:44px;height:44px}}
+@media(prefers-reduced-motion:reduce){.ym-static-mascot__bear,.ym-static-mascot.is-walking .ym-static-mascot__bear,.ym-static-mascot[data-mood="celebrate"] .ym-static-mascot__bear{animation:none}.ym-static-mascot__heart,.ym-static-mascot__emote{display:none}}
