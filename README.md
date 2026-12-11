@@ -15,20 +15,81 @@ A small, mobile-friendly birthday story for Yamini (11 December). This is a stat
 
 The existing `assets/` directory contains the little cat sticker images used in the gallery and cover. To add songs, upload audio files to `audio/` on the `main` branch. The player discovers MP3, M4A, AAC, OGG, WAV, FLAC, OPUS, and WEBM files automatically; it displays a readable title based on each filename. If a song is uploaded while the site is already open, use **Refresh list** in the music menu.
 
-No build tools or dependencies are required. Run a local preview with `python3 -m http.server 8000` from the repository root, then open `http://localhost:8000`.
+## Interactive bear mascot
 
+The mascot is a reusable React + TypeScript client component in \`mascot-react/InteractiveMascot.tsx\`. It uses Framer Motion for spring-based gaze, head movement, body breathing, reactions and particles, plus GSAP for independent SVG ear micro-movements.
 
-## Interactive mascot
+### Features
 
-The floating white bear mascot is built from inline SVG and runs without dependencies. Its files are `mascot.js` and `mascot.css`; the widget appears after the opening birthday screen is dismissed. It reacts to taps, buttons, page changes, and inactivity, with eye tracking, blinking, wave/hug/shy/sleepy/celebration poses, speech bubbles, and floating hearts. The hide button collapses it to a small heart launcher.
+- State machine: \`IDLE\`, \`TRACKING\`, \`CURIOUS\`, \`INTERACTIVE\`, and \`WANDERING\`.
+- Mouse tracking uses \`Math.atan2\`; the pupils and head follow with spring physics.
+- Close cursor proximity causes a curious lean; fast movement widens the eyes and points a paw.
+- Tap/click reactions, blush, bounce, heart particles and floating emotes.
+- Random blinking, idle glances, tiny ear movements, walking and scroll/page reactions.
+- Drag the mascot around the viewport. Hide it with × and bring it back with the floating heart.
+- Appearance variants: \`classic\`, \`sweetheart\` (bow), and \`sleepyhead\` (sleep cap).
+- Reduced-motion support and no third-party image assets.
 
-Other pages can trigger it from JavaScript:
+### Use it in another React / Next.js project
 
-```js
-window.YaminiMascot.react("success");
-window.YaminiMascot.react("love");
-window.YaminiMascot.setMood("thinking", "hmm, one tiny thought...");
-window.YaminiMascot.say("hello there ♡");
-```
+Install the runtime packages:
 
-Available moods: `idle`, `happy`, `love`, `curious`, `sleepy`, `wave`, `shy`, `thinking`, and `celebrate`. The widget respects `prefers-reduced-motion` and does not play audio or require third-party assets.
+\`\`\`bash
+npm install framer-motion gsap
+\`\`\`
+
+Copy \`mascot-react/InteractiveMascot.tsx\` and \`mascot-react/mascot.css\` into your project, then import the stylesheet from your app's global CSS or component entry:
+
+\`\`\`tsx
+'use client';
+
+import InteractiveMascot from '@/components/InteractiveMascot';
+import '@/components/mascot.css';
+
+export default function Page() {
+  return <InteractiveMascot variant="sweetheart" />;
+}
+\`\`\`
+
+Supported variants: \`classic\`, \`sweetheart\`, and \`sleepyhead\`. The component defaults to \`classic\`.
+
+### Trigger it from other page elements
+
+The component exposes a small browser API after it mounts:
+
+\`\`\`js
+window.YaminiMascot?.react('success');
+window.YaminiMascot?.react('love');
+window.YaminiMascot?.setMood('thinking', 'hmm, one tiny thought...');
+window.YaminiMascot?.say('hello there ♡');
+window.YaminiMascot?.hide();
+window.YaminiMascot?.show();
+\`\`\`
+
+You can also dispatch a custom event without importing the component:
+
+\`\`\`js
+window.dispatchEvent(new CustomEvent('yamini-mascot:react', {
+  detail: { mood: 'celebrate', message: 'you did it!!' }
+}));
+\`\`\`
+
+### Local development and deployment
+
+This repository's original birthday page is static HTML. It now uses Vite to bundle only the React mascot while preserving the existing story and classic \`script.js\` behavior.
+
+\`\`\`bash
+npm install
+npm run dev
+\`\`\`
+
+Create the production site with:
+
+\`\`\`bash
+npm run build
+npm run preview
+\`\`\`
+
+The production build is written to \`dist/\`. \`netlify.toml\` is configured to run \`npm run build\` and publish that folder. The Vite config copies the original \`assets/\`, \`audio/\`, \`script.js\`, icons and stylesheet into the build so the existing gallery and music player continue to work.
+
+This is a React client component and can be imported into a Next.js app. The current birthday website itself has not been migrated to Next.js; Vite is used here to preserve the existing static site and its interactions.
