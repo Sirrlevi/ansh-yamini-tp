@@ -1,3 +1,5 @@
+import proposalNames from './names.json';
+
 (() => {
   'use strict';
 
@@ -22,23 +24,29 @@
   let activePage = 0;
   let scrollFrame = 0;
 
-  const selectedName = 'yamini';
-  function displayName(name) { return name.charAt(0).toUpperCase() + name.slice(1); }
+  const cleanName = (value, fallback) =>
+    typeof value === 'string' && value.trim() ? value.trim() : fallback;
+  const proposalForName = cleanName(proposalNames.proposalFor, 'Priya');
+  const proposedByName = cleanName(proposalNames.proposedBy, 'Neeraj');
+  const creditsName = cleanName(proposalNames.credits, 'Neeraj');
+
   function applySelectedName(name) {
-    const shownName = displayName(name);
-    $$('.selected-name').forEach(item => { item.textContent = shownName; });
-    $('#slides').setAttribute('aria-label', `A little personal note for ${shownName}`);
-    const pageTitle = `A little question for ${shownName} ♡`;
+    $('.selected-name').forEach(item => { item.textContent = name; });
+    $('.proposed-by-name').forEach(item => { item.textContent = proposedByName; });
+    $('.credits-name').forEach(item => { item.textContent = creditsName; });
+    $('#intro').setAttribute('aria-label', `A personal note for ${name}`);
+    $('#slides').setAttribute('aria-label', `A little personal note for ${name}`);
+    const pageTitle = `A little question for ${name} ♡`;
     document.title = pageTitle;
     $('#pageTitle').textContent = pageTitle;
-    const description = `A personal note for ${shownName}. One honest question, with no pressure to answer a certain way.`;
+    const description = `A personal note for ${name}. One honest question, with no pressure to answer a certain way.`;
     $('#pageDescription').content = description;
     $('#ogTitle').content = pageTitle;
     $('#ogDescription').content = description;
     $('#twitterTitle').content = pageTitle;
     $('#twitterDescription').content = description;
   }
-  applySelectedName(selectedName);
+  applySelectedName(proposalForName);
 
   function burst(x, y, count = 18, symbols = hearts) {
     const total = reducedMotion ? Math.min(5, count) : count;
