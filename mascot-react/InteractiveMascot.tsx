@@ -306,7 +306,7 @@ export function InteractiveMascot({
       ears.to('.ym-ear-left', { rotate: -3, duration: 1.15, transformOrigin: '80% 88%' })
         .to('.ym-ear-right', { rotate: 2, duration: 0.9, transformOrigin: '20% 88%' }, '<0.18');
       gsap.to('.ym-ear-inner', { scale: 1.025, duration: 1.8, repeat: -1, yoyo: true, ease: 'sine.inOut', transformOrigin: 'center' });
-    }, svgRef);
+    }, svgRef.current);
     return () => context.revert();
   }, [isReducedMotion, visible]);
 
