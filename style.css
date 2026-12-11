@@ -115,18 +115,18 @@ h2 em { color: var(--rose-deep); font-weight: 500; }
 .swipe-hint { position: absolute; bottom: calc(85px + env(safe-area-inset-bottom)); margin: 0; color: #806f78; font-size: .67rem; letter-spacing: .035em; }
 .swipe-hint span { display: inline-block; margin-left: 4px; animation: nudge 1.7s ease-in-out infinite; }
 
-/* Birthday card */
+/* Proposal note card */
 .paper-card { position: relative; width: min(100%, 404px); padding: clamp(25px, 6vw, 39px) 25px 25px; border: 1px solid #eddfdc; border-radius: 8px 8px 24px 24px; background: var(--paper); box-shadow: var(--shadow); }
 .paper-card::before { position: absolute; top: 9px; right: 9px; bottom: 9px; left: 9px; border: 1px solid #f3e8e5; border-radius: 4px 4px 18px 18px; content: ''; pointer-events: none; }
-.birthday-card { margin-top: 10px; padding-top: 76px; }
-.birthday-card h2 { position: relative; font-size: clamp(2.75rem, 9.5vw, 4.25rem); }
-.birthday-card .body-copy { position: relative; margin-top: 14px; }
-.cake-sticker { position: absolute; top: -31px; left: 50%; display: grid; place-items: center; width: 78px; height: 78px; transform: translateX(-50%) rotate(-6deg); border: 1px solid #eedde2; border-radius: 50%; background: #fff; box-shadow: 0 8px 25px rgba(91,51,67,.1); font-size: 1.95rem; }
-.cake-sticker i, .cake-sticker b { position: absolute; color: var(--rose); font-size: .85rem; }
-.cake-sticker i { top: 10px; right: 12px; }
-.cake-sticker b { bottom: 9px; left: 12px; font-weight: 400; }
-.birthday-details { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 20px; color: #8d6070; font-size: .65rem; font-weight: 700; letter-spacing: .15em; }
-.birthday-details i { color: #c99baa; font-style: normal; }
+.proposal-card { margin-top: 10px; padding-top: 76px; }
+.proposal-card h2 { position: relative; font-size: clamp(2.75rem, 9.5vw, 4.25rem); }
+.proposal-card .body-copy { position: relative; margin-top: 14px; }
+.proposal-heart { position: absolute; top: -31px; left: 50%; display: grid; place-items: center; width: 78px; height: 78px; transform: translateX(-50%) rotate(-6deg); border: 1px solid #eedde2; border-radius: 50%; background: #fff; box-shadow: 0 8px 25px rgba(91,51,67,.1); font-size: 1.95rem; }
+.proposal-heart i, .proposal-heart b { position: absolute; color: var(--rose); font-size: .85rem; }
+.proposal-heart i { top: 10px; right: 12px; }
+.proposal-heart b { bottom: 9px; left: 12px; font-weight: 400; }
+.proposal-details { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 20px; color: #8d6070; font-size: .65rem; font-weight: 700; letter-spacing: .15em; }
+.proposal-details i { color: #c99baa; font-style: normal; }
 .floating-sticker { position: absolute; z-index: 1; font-size: clamp(1.55rem, 6.5vw, 2.45rem); filter: drop-shadow(0 5px 8px rgba(91,51,67,.12)); animation: float 4.2s ease-in-out infinite; pointer-events: none; }
 .sticker-flower { top: 22%; left: max(8%, calc(50% - 280px)); transform: rotate(-12deg); }
 .sticker-bow { right: max(8%, calc(50% - 280px)); bottom: 22%; animation-delay: -1.5s; }
@@ -183,7 +183,7 @@ h2 em { color: var(--rose-deep); font-weight: 500; }
 .envelope-button[aria-pressed="true"] { transform: translateY(-6px) rotate(-4deg); background: #f5e0e7; box-shadow: 0 12px 25px rgba(152,81,106,.12); }
 .note-reveal { display: grid; width: min(88vw, 420px); min-height: 66px; place-items: center; padding: 13px 19px; border: 1px solid #eee2dc; border-radius: 9px; background: #fffdf8; box-shadow: 0 8px 20px rgba(91,51,67,.06); color: #6d5661; font: 700 1.31rem/1.2 'Caveat', cursive; }
 
-/* Birthday attention meter and finale */
+/* No-pressure reassurance and proposal finale */
 .slide-meter { background: radial-gradient(ellipse at 50% 43%, #fffefd 0%, #fff8f5 70%, #f0e9f2 100%) !important; }
 .slide-meter h2 { font-size: clamp(2.45rem, 8.2vw, 4.6rem); }
 .meter { display: grid; place-items: center; width: clamp(120px, 32vw, 158px); aspect-ratio: 1; margin: 5px 0 0; border: 1px solid #edd9e0; border-radius: 50%; background: rgba(255,255,255,.84); box-shadow: 0 12px 33px rgba(91,51,67,.08); color: var(--rose-deep); font: 600 2.65rem 'Cormorant Garamond', Georgia, serif; }
@@ -268,8 +268,8 @@ h2 em { color: var(--rose-deep); font-weight: 500; }
   .slide { gap: 8px; padding-top: calc(70px + env(safe-area-inset-top)); padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
   .hero-portrait { width: clamp(104px, 22vh, 156px); height: clamp(104px, 22vh, 156px); }
   .slide-hero h2 { font-size: clamp(2.8rem, 9.5vh, 4.5rem); }
-  .birthday-card { padding-top: 68px; }
-  .cake-sticker { width: 68px; height: 68px; }
+  .proposal-card { padding-top: 68px; }
+  .proposal-heart { width: 68px; height: 68px; }
   .compliment-card { min-height: 142px; }
   .game-area { height: 24vh; min-height: 145px; }
   .scratch-card { width: min(78vw, 320px); }
@@ -288,4 +288,129 @@ h2 em { color: var(--rose-deep); font-weight: 500; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+
+/* The letter reveal */
+.proposal-envelope {
+  position: relative;
+  display: grid;
+  width: clamp(104px, 25vw, 132px);
+  aspect-ratio: 1;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #e9cbd5;
+  border-radius: 34px;
+  background: linear-gradient(145deg, #fff, #f9eaf0);
+  box-shadow: 0 16px 36px rgba(152,81,106,.15), inset 0 0 0 7px rgba(255,255,255,.55);
+  color: var(--rose-deep);
+  font-size: clamp(3rem, 9vw, 4.2rem);
+  cursor: pointer;
+  animation: float 3.8s ease-in-out infinite;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.proposal-envelope::before,
+.proposal-envelope::after {
+  position: absolute;
+  content: "";
+  pointer-events: none;
+}
+.proposal-envelope::before {
+  inset: 13px;
+  border: 1px dashed rgba(197,130,153,.46);
+  border-radius: 25px;
+}
+.proposal-envelope:hover {
+  transform: translateY(-5px) rotate(-3deg);
+  box-shadow: 0 20px 44px rgba(152,81,106,.2), inset 0 0 0 7px rgba(255,255,255,.55);
+}
+.proposal-envelope.is-popped {
+  animation: proposal-open .34s ease-in forwards;
+  pointer-events: none;
+}
+.proposal-envelope[hidden] { display:none!important; }
+.proposal-heart {
+  position: absolute;
+  top: -31px;
+  left: 50%;
+  display: grid;
+  width: 78px;
+  height: 78px;
+  place-items: center;
+  transform: translateX(-50%) rotate(-6deg);
+  border: 1px solid #eedde2;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 8px 25px rgba(91,51,67,.1);
+  color: var(--rose);
+  font: 3rem/1 'Cormorant Garamond', Georgia, serif;
+}
+.proposal-heart i {
+  position: absolute;
+  top: 9px;
+  right: 11px;
+  color: var(--gold);
+  font: normal .85rem/1 'DM Sans', sans-serif;
+}
+.proposal-card { margin-top: 10px; padding-top: 76px; }
+.proposal-card h2 { position: relative; font-size: clamp(2.75rem, 9.5vw, 4.25rem); }
+.proposal-card .body-copy { position: relative; margin-top: 14px; }
+.proposal-details {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+  color: #8d6070;
+  font-size: .65rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+}
+.proposal-details i { color: #c99baa; font-style: normal; }
+
+.proposal-finale { gap: 13px; }
+.proposal-finale h2 { font-size: clamp(2.45rem, 8vw, 4.7rem); }
+.proposal-finale .final-copy { max-width: 445px; }
+.proposal-answers {
+  display: flex;
+  width: min(100%, 520px);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 2px;
+}
+.proposal-answers .button {
+  min-height: 46px;
+  padding: 11px 17px;
+  font-size: .78rem;
+}
+.proposal-response {
+  width: min(100%, 460px);
+  margin: 0;
+  padding: 13px 17px;
+  border: 1px solid #ead4dc;
+  border-radius: 16px;
+  background: rgba(255,255,255,.82);
+  color: #755363;
+  font-size: .85rem;
+  line-height: 1.55;
+  box-shadow: 0 7px 20px rgba(91,51,67,.06);
+  animation: rise-in .28s ease both;
+}
+.proposal-no { color: #816f77; }
+.slide-last .signature { margin: 8px 0 0; color: var(--rose-deep); font: 700 1.5rem 'Caveat', cursive; }
+@keyframes proposal-open {
+  0% { transform: scale(1) rotate(0); opacity:1; }
+  55% { transform: scale(1.12) rotate(8deg); opacity:.85; }
+  100% { transform: scale(.6) rotate(-10deg); opacity:0; }
+}
+@media(max-width:520px) {
+  .proposal-finale { gap: 10px; }
+  .proposal-answers { gap: 7px; }
+  .proposal-answers .button { width: min(100%, 330px); }
+  .proposal-response { padding: 11px 13px; font-size: .8rem; }
+  .proposal-envelope { width: 108px; border-radius: 29px; }
+  .proposal-heart { width: 68px; height: 68px; }
 }
