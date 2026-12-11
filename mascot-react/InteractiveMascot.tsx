@@ -430,16 +430,16 @@ export function InteractiveMascot({
       clearTimer(slideReactionTimer);
       slideReactionTimer = setTimeout(() => {
         const slideMessages: Record<number, { type: string; message: string }> = {
-          0: { type: 'hello', message: 'the birthday story begins ♡' },
-          1: { type: 'wave', message: 'today is all about you' },
+          0: { type: 'hello', message: 'the little note begins ♡' },
+          1: { type: 'love', message: 'i wanted you to know something' },
           2: { type: 'shy', message: 'you are making me blush too' },
-          3: { type: 'curious', message: 'wait... a balloon!' },
+          3: { type: 'curious', message: 'a little letter... what could it be?' },
           4: { type: 'game', message: 'quick, catch a little sparkle!' },
           5: { type: 'curious', message: 'what is hiding underneath?' },
           6: { type: 'gallery', message: 'tiny sticker appreciation club' },
           7: { type: 'notes', message: 'a little note worth keeping ♡' },
           8: { type: 'thinking', message: 'let me calculate the love...' },
-          9: { type: 'love', message: 'one more little birthday hug ♡' },
+          9: { type: 'shy', message: 'your answer, whenever you are ready ♡' },
           10: { type: 'love', message: 'the celebration continues ♡' },
         };
         const reaction = slideMessages[nextIndex];
@@ -469,7 +469,10 @@ export function InteractiveMascot({
       if (now - lastReactionRef.current < 950) return;
       const slide = control.closest('.slide');
       const slideIndex = slide ? Array.from(document.querySelectorAll('.slide')).indexOf(slide) : -1;
-      if (control.classList.contains('gallery-button')) react('gallery');
+      if (control.id === 'proposalYes') react('love', { message: 'you just made me smile ♡' });
+      else if (control.id === 'proposalMaybe') react('thinking', { message: 'take all the time you need' });
+      else if (control.id === 'proposalNo') react('wave', { message: 'thank you for being honest' });
+      else if (control.classList.contains('gallery-button')) react('gallery');
       else if (control.classList.contains('compliment-card')) react('shy');
       else if (/hug|embrace/.test(labelText)) react('love');
       else if (/balloon|pop|wish/.test(labelText) || control.id === 'balloon') react('success');
