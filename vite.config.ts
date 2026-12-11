@@ -7,30 +7,16 @@ import { defineConfig, type Plugin } from 'vite';
 const projectRoot = fileURLToPath(new URL('.', import.meta.url));
 
 /**
- * The birthday story predates Vite and loads several assets by relative URL
- * from its classic script.js file. Copy those unchanged into dist so the
- * React mascot can be bundled without rewriting the existing story logic.
+ * The page's interaction and mascot runtimes are explicit Vite module entries.
+ * Only media folders are copied unchanged because the classic story code
+ * builds gallery/audio URLs dynamically at runtime.
  */
 function copyLegacySiteAssets(): Plugin {
   return {
-    name: 'copy-legacy-birthday-assets',
+    name: 'copy-story-media-assets',
     closeBundle() {
       const outputDir = resolve(projectRoot, 'dist');
       mkdirSync(outputDir, { recursive: true });
-
-      for (const file of [
-        'script.js',
-        'style.css',
-        'mascot-fallback.js',
-        'mascot-fallback.css',
-        'favicon.ico',
-        'favicon-32.png',
-        'favicon-192.png',
-        'apple-touch-icon.png',
-      ]) {
-        const source = resolve(projectRoot, file);
-        if (existsSync(source)) cpSync(source, resolve(outputDir, file));
-      }
 
       for (const directory of ['assets', 'audio']) {
         const source = resolve(projectRoot, directory);
