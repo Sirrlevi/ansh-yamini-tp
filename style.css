@@ -37,13 +37,40 @@ a { color: inherit; }
 .intro h1 { margin: 0; font: 600 clamp(2.3rem, 9vw, 4.1rem)/.98 'Cormorant Garamond', Georgia, serif; letter-spacing: -.035em; }
 .intro-copy { margin: 14px 0 27px; color: var(--muted); font-size: .82rem; letter-spacing: .13em; text-transform: uppercase; }
 .quiet-hint { margin: 14px 0 0; color: #a68f98; font-size: .71rem; letter-spacing: .04em; }
+.name-picker { width: min(100%, 350px); margin: -12px 0 1px; }
+.name-prompt { margin: 0 0 9px; color: #765b67; font-size: .76rem; font-weight: 600; letter-spacing: .025em; }
+.name-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.name-option { min-height: 38px; padding: 7px 10px; border: 1px solid #ecd9df; border-radius: 999px; background: rgba(255,255,255,.72); color: #8b6977; font-size: .76rem; font-weight: 600; cursor: pointer; transition: border-color .2s, background .2s, color .2s, transform .2s; }
+.name-option:hover { transform: translateY(-1px); border-color: #d8a5b4; }
+.name-option[aria-pressed="true"] { border-color: var(--rose-deep); background: #fff; color: var(--rose-deep); box-shadow: 0 4px 13px rgba(173,82,111,.11); }
 
-.topbar { position: fixed; z-index: 30; top: 0; left: 0; right: 0; height: calc(58px + env(safe-area-inset-top)); padding: max(10px, env(safe-area-inset-top)) clamp(17px, 5vw, 42px) 8px; display: flex; align-items: center; justify-content: space-between; background: linear-gradient(180deg, rgba(255,248,245,.96), rgba(255,248,245,.74)); backdrop-filter: blur(12px); }
+.topbar { position: fixed; z-index: 110; top: 0; left: 0; right: 0; height: calc(58px + env(safe-area-inset-top)); padding: max(10px, env(safe-area-inset-top)) clamp(17px, 5vw, 42px) 8px; display: flex; align-items: center; justify-content: space-between; background: linear-gradient(180deg, rgba(255,248,245,.96), rgba(255,248,245,.74)); backdrop-filter: blur(12px); }
 .brand-mark { display: flex; align-items: center; gap: 9px; color: #745561; font-size: .78rem; font-weight: 600; letter-spacing: .03em; }
 .brand-dot { display: grid; place-items: center; width: 27px; height: 27px; border: 1px solid #ead1d9; border-radius: 50%; color: var(--rose); font: 1.1rem 'Cormorant Garamond', Georgia, serif; }
 .icon-button { display: grid; place-items: center; width: 37px; height: 37px; border: 1px solid var(--line); border-radius: 50%; background: rgba(255,255,255,.8); color: var(--rose-deep); font-size: 1.1rem; cursor: pointer; transition: background .2s, transform .2s; }
 .icon-button:hover { background: white; transform: translateY(-1px); }
 .icon-button[aria-pressed="true"] { background: var(--rose-deep); color: white; }
+.music-control { position: relative; }
+#musicBtn { display: inline-flex; width: auto; min-width: 80px; align-items: center; justify-content: center; gap: 7px; padding: 0 12px; font-size: .74rem; font-weight: 600; }
+#musicBtn span:first-child { font-size: 1.1rem; }
+.song-menu { position: absolute; top: calc(100% + 10px); right: 0; z-index: 50; width: min(88vw, 320px); padding: 15px; border: 1px solid #efdee3; border-radius: 18px; background: rgba(255,253,251,.98); box-shadow: 0 18px 48px rgba(75,42,57,.18); text-align: left; animation: rise-in .18s ease both; }
+.song-menu-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 11px; border-bottom: 1px solid #f0e4e7; }
+.song-menu-kicker { margin: 0 0 4px; color: var(--rose-deep); font-size: .56rem; font-weight: 700; letter-spacing: .15em; }
+.now-playing { max-width: 230px; overflow: hidden; margin: 0; color: var(--ink); font: 700 1.15rem/1.1 'Cormorant Garamond', Georgia, serif; text-overflow: ellipsis; white-space: nowrap; }
+.song-close { flex: 0 0 auto; width: 28px; height: 28px; border: 0; border-radius: 50%; background: #f8edf0; color: var(--rose-deep); font-size: 1.1rem; cursor: pointer; }
+.song-list { display: flex; max-height: 218px; flex-direction: column; gap: 5px; overflow-y: auto; margin: 10px -3px 6px; padding: 0 3px; list-style: none; }
+.song-option { display: flex; width: 100%; min-height: 39px; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 1px solid transparent; border-radius: 10px; background: #fff8f7; color: #735663; text-align: left; font-size: .74rem; cursor: pointer; }
+.song-option:hover, .song-option[aria-current="true"] { border-color: #e6c4cf; background: #fbedf1; color: var(--rose-deep); }
+.song-option-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.song-option-state { flex: 0 0 auto; color: var(--rose); font-size: .8rem; }
+.song-empty { padding: 11px 8px; color: var(--muted); font-size: .72rem; line-height: 1.5; }
+.song-status { min-height: 1em; margin: 4px 1px 7px; color: #957d87; font-size: .65rem; line-height: 1.45; }
+.song-menu-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.music-action, .music-refresh { min-height: 32px; padding: 6px 11px; border: 1px solid #ead6dd; border-radius: 999px; background: #fff; color: var(--rose-deep); font-size: .67rem; font-weight: 600; cursor: pointer; }
+.music-action:disabled { opacity: .45; cursor: default; }
+.music-refresh { border-color: transparent; background: transparent; color: #9a7986; }
+.song-help { margin: 9px 0 0; color: #a08a93; font-size: .59rem; line-height: 1.4; }
+.song-help code { color: #80616e; font-size: .59rem; }
 .progress-track { position: fixed; z-index: 31; top: calc(58px + env(safe-area-inset-top)); left: clamp(17px, 5vw, 42px); right: clamp(17px, 5vw, 42px); height: 2px; overflow: hidden; border-radius: 4px; background: #eadde0; }
 .progress-track span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--rose); transition: width .35s ease; }
 
@@ -189,6 +216,10 @@ h2 em { color: var(--rose-deep); font-weight: 500; }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 
 @media (max-width: 520px) {
+  .intro { padding-right: 20px; padding-left: 20px; }
+  .name-picker { width: min(100%, 330px); }
+  .name-option { min-height: 36px; }
+  .song-menu { right: -2px; }
   .slide { gap: 9px; }
   .slide-hero { gap: 11px; }
   .hero-sticker { top: 24%; right: 8%; width: 58px; height: 58px; font-size: .46rem; }

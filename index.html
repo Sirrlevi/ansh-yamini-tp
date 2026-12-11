@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fff8f5">
-  <title>Happy Birthday, Yamini ♡</title>
-  <meta name="description" content="A little birthday celebration made for Yamini — 11 December.">
+  <title id="pageTitle">Happy Birthday, Yamini ♡</title>
+  <meta id="pageDescription" name="description" content="A little birthday celebration made for Yamini — 11 December.">
   <link rel="canonical" href="https://for-my-yamini.netlify.app/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Happy Birthday, Yamini ♡">
-  <meta property="og:description" content="A little birthday celebration for Yamini, made with love.">
+  <meta id="ogTitle" property="og:title" content="Happy Birthday, Yamini ♡">
+  <meta id="ogDescription" property="og:description" content="A little birthday celebration for Yamini, made with love.">
   <meta property="og:image" content="https://i.ibb.co/M5Vw41jL/42bea60cdef69ce58ee8b596a27910d4.jpg">
   <meta property="og:image:alt" content="A sweet birthday surprise for Yamini">
   <meta property="og:url" content="https://for-my-yamini.netlify.app/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Happy Birthday, Yamini ♡">
-  <meta name="twitter:description" content="A little birthday celebration for Yamini, made with love.">
+  <meta id="twitterTitle" name="twitter:title" content="Happy Birthday, Yamini ♡">
+  <meta id="twitterDescription" name="twitter:description" content="A little birthday celebration for Yamini, made with love.">
   <meta name="twitter:image" content="https://i.ibb.co/M5Vw41jL/42bea60cdef69ce58ee8b596a27910d4.jpg">
   <link rel="icon" href="favicon.ico?v=2" sizes="48x48">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
@@ -29,17 +29,36 @@
 <body>
   <div class="intro" id="intro" aria-label="Birthday surprise introduction">
     <div class="intro-sparkle" aria-hidden="true">✦</div>
-    <p class="eyebrow">A LITTLE NOTE FOR YAMINI</p>
+    <p class="eyebrow">A LITTLE NOTE FOR <span class="selected-name">Yamini</span></p>
     <div class="intro-heart" aria-hidden="true">♡</div>
     <h1>Made for your day.</h1>
     <p class="intro-copy">11 December · birthday edition</p>
-    <button class="button button-primary" id="start" type="button">Open your birthday note <span aria-hidden="true">→</span></button>
+    <div class="name-picker">
+      <p class="name-prompt" id="namePrompt">What should we call you today?</p>
+      <div class="name-options" id="nameOptions" role="group" aria-labelledby="namePrompt"></div>
+    </div>
+    <button class="button button-primary" id="start" type="button"><span>Open <span class="selected-name">Yamini</span>’s birthday note</span><span aria-hidden="true">→</span></button>
     <p class="quiet-hint">Best enjoyed one tap at a time</p>
   </div>
 
-  <header class="topbar" id="topbar" aria-label="Birthday story controls" hidden>
-    <div class="brand-mark"><span class="brand-dot" aria-hidden="true">♡</span><span>Yamini’s day</span></div>
-    <button class="icon-button" id="musicBtn" type="button" aria-label="Play background music" aria-pressed="false" title="Play background music">♫</button>
+  <header class="topbar" id="topbar" aria-label="Birthday story controls">
+    <div class="brand-mark"><span class="brand-dot" aria-hidden="true">♡</span><span><span class="selected-name">Yamini</span>’s day</span></div>
+    <div class="music-control">
+      <button class="icon-button" id="musicBtn" type="button" aria-label="Open song list" aria-expanded="false" aria-controls="songMenu" title="Choose a song"><span aria-hidden="true">♫</span><span>Music</span></button>
+      <div class="song-menu" id="songMenu" hidden>
+        <div class="song-menu-head">
+          <div><p class="song-menu-kicker">YOUR LITTLE PLAYLIST</p><p class="now-playing" id="nowPlaying">Choose a song</p></div>
+          <button class="song-close" id="closeSongMenu" type="button" aria-label="Close song list">×</button>
+        </div>
+        <ul class="song-list" id="playlist" aria-label="Songs uploaded to the audio folder"><li class="song-empty">Loading songs…</li></ul>
+        <p class="song-status" id="songStatus" aria-live="polite">Tap any song to play it.</p>
+        <div class="song-menu-actions">
+          <button class="music-action" id="musicToggle" type="button" disabled>Pause song</button>
+          <button class="music-refresh" id="refreshSongs" type="button">Refresh list ↻</button>
+        </div>
+        <p class="song-help">New tracks from GitHub’s <code>audio/</code> folder show up here.</p>
+      </div>
+    </div>
   </header>
 
   <div class="progress-track" id="progressTrack" aria-hidden="true" hidden><span id="progressBar"></span></div>
@@ -50,7 +69,7 @@
       <div class="hero-orbit orbit-two" aria-hidden="true">♡</div>
       <div class="hero-portrait"><img src="assets/hearts.jpg" alt="A sweet illustration of two cats surrounded by little hearts"></div>
       <p class="eyebrow">11 DECEMBER · YOUR DAY</p>
-      <h2 id="heroTitle">Yamini,<br><em>today is yours.</em></h2>
+      <h2 id="heroTitle"><span class="selected-name">Yamini</span>,<br><em>today is yours.</em></h2>
       <p class="lede">A little celebration for the girl who makes pretty look effortless.</p>
       <div class="hero-sticker" aria-hidden="true"><span>birthday</span><strong>girl</strong><i>♡</i></div>
       <p class="swipe-hint">Swipe or use the arrows to explore <span aria-hidden="true">↓</span></p>
@@ -61,7 +80,7 @@
       <div class="birthday-card paper-card">
         <div class="cake-sticker" aria-hidden="true"><span>🎂</span><i>✦</i><b>♡</b></div>
         <p class="script-line">Save room for cake.</p>
-        <h2 id="birthdayTitle">Happy birthday,<br><em>Yamini.</em></h2>
+        <h2 id="birthdayTitle">Happy birthday,<br><em><span class="selected-name">Yamini</span>.</em></h2>
         <p class="body-copy">More cake, more compliments, and absolutely no sharing the spotlight. It’s your day.</p>
         <div class="birthday-details"><span>11</span><i>·</i><span>12</span><i>·</i><span>YOU</span></div>
       </div>
@@ -71,7 +90,7 @@
 
     <section class="slide" aria-labelledby="complimentsTitle">
       <p class="eyebrow">A FEW THINGS THAT ARE VERY YOU</p>
-      <h2 id="complimentsTitle">The <em>Yamini</em> effect.</h2>
+      <h2 id="complimentsTitle">The <em class="selected-name">Yamini</em> effect.</h2>
       <p class="body-copy section-copy">Tap a card. Take the compliment. No modesty required today.</p>
       <div class="compliment-grid" id="cards" aria-label="Birthday compliments"></div>
       <div class="tiny-caption"><span aria-hidden="true">✦</span> birthday-girl privileges apply all day <span aria-hidden="true">✦</span></div>
@@ -102,7 +121,7 @@
       <h2 id="scratchTitle">Scratch to<br><em>reveal.</em></h2>
       <p class="body-copy section-copy">A tiny reminder, in case you needed one.</p>
       <div class="scratch-card">
-        <div class="scratch-message" id="scratchMessage">Yamini looks good in every lighting.<br><span>That’s not up for debate.</span></div>
+        <div class="scratch-message" id="scratchMessage"><span class="selected-name">Yamini</span> looks good in every lighting.<br><span>That’s not up for debate.</span></div>
         <canvas id="scratchCanvas" width="560" height="320" aria-label="Scratch this card to reveal your birthday message"></canvas>
       </div>
       <p class="instruction">Use your finger or mouse to scratch the card</p>
@@ -137,7 +156,7 @@
       <div class="final-sparkle" aria-hidden="true">✦</div>
       <div class="final-heart" aria-hidden="true">♡</div>
       <p class="eyebrow">ONE LAST THING</p>
-      <h2 id="finalTitle">Happy birthday,<br><em>Yamini.</em></h2>
+      <h2 id="finalTitle">Happy birthday,<br><em><span class="selected-name">Yamini</span>.</em></h2>
       <p class="final-copy">The spotlight suits you. Hope today gives you every reason to feel adored.</p>
       <p class="signature">— Ansh</p>
       <button class="button button-light" id="lastNote" type="button">Keep the birthday glow going <span aria-hidden="true">→</span></button>
@@ -174,7 +193,7 @@
     <img id="lightboxImage" alt="">
   </div>
 
-  <audio id="bgm" src="audio/hypnotic.mp3" loop preload="none"></audio>
+  <audio id="bgm" loop preload="none"></audio>
   <script src="script.js"></script>
 </body>
 </html>

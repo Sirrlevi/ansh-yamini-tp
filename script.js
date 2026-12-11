@@ -22,6 +22,33 @@
   let activePage = 0;
   let scrollFrame = 0;
 
+  const allowedNames = ['violence', 'violet', 'yami', 'yamini'];
+  const nameStorageKey = 'yaminiBirthdayDisplayName';
+  const nameOptions = $('#nameOptions');
+  let savedName = 'yamini';
+  try { savedName = localStorage.getItem(nameStorageKey) || savedName; } catch (_) { /* Storage is optional. */ }
+  let selectedName = allowedNames.includes(savedName.toLowerCase()) ? savedName.toLowerCase() : 'yamini';
+  function displayName(name) { return name.charAt(0).toUpperCase() + name.slice(1); }
+  function applySelectedName(name) {
+    selectedName = name;
+    const shownName = displayName(name);
+    $$('.selected-name').forEach(item => { item.textContent = shownName; });
+    $('#slides').setAttribute('aria-label', `${shownName}’s birthday story`);
+    const pageTitle = `Happy Birthday, ${shownName} ♡`;
+    document.title = pageTitle;
+    $('#pageTitle').textContent = pageTitle;
+    $('#pageDescription').content = `A little birthday celebration made for ${shownName} — 11 December.`;
+    $('#ogTitle').content = pageTitle;
+    $('#ogDescription').content = `A little birthday celebration for ${shownName}, made with love.`;
+    $('#twitterTitle').content = pageTitle;
+    $('#twitterDescription').content = `A little birthday celebration for ${shownName}, made with love.`;
+    try { localStorage.setItem(nameStorageKey, name); } catch (_) { /* Name selection still works without storage. */ }
+    $$('.name-option', nameOptions).forEach(button => button.setAttribute('aria-pressed', String(button.dataset.name === name)));
+  }
+  nameOptions.innerHTML = allowedNames.map(name => `<button class="name-option" type="button" data-name="${name}" aria-pressed="false">${displayName(name)}</button>`).join('');
+  $$('.name-option', nameOptions).forEach(button => button.addEventListener('click', () => applySelectedName(button.dataset.name)));
+  applySelectedName(selectedName);
+
   function burst(x, y, count = 18, symbols = hearts) {
     const total = reducedMotion ? Math.min(5, count) : count;
     for (let index = 0; index < total; index += 1) {
@@ -112,6 +139,11 @@
       if (event.key === 'Escape') closeHug();
       return;
     }
+    if (!$('#songMenu').hidden && event.key === 'Escape') {
+      closeSongMenu();
+      musicButton.focus();
+      return;
+    }
     if (event.target.matches('input, textarea, [contenteditable="true"]')) return;
     if (event.key === 'ArrowRight') goToPage(activePage + 1);
     if (event.key === 'ArrowLeft') goToPage(activePage - 1);
@@ -134,26 +166,144 @@
     setTimeout(() => { intro.hidden = true; }, 760);
   });
 
-  // Background audio is deliberately user-controlled; browsers may block autoplay.
+  // Discover public audio files from this repository's audio/ folder on demand.
   const music = $('#bgm');
   const musicButton = $('#musicBtn');
-  music.volume = .35;
-  musicButton.addEventListener('click', async () => {
-    if (music.paused) {
+  const songMenu = $('#songMenu');
+  const playlist = $('#playlist');
+  const nowPlaying = $('#nowPlaying');
+  const songStatus = $('#songStatus');
+  const musicToggle = $('#musicToggle');
+  const githubAudioApi = 'https://api.github.com/repos/Sirrlevi/ansh-yamini-tp/contents/audio?ref=main';
+  const audioExtensions = /\.(mp3|m4a|aac|ogg|wav|flac|opus|webm)$/i;
+  let availableSongs = [];
+  let currentSong = null;
+  let playlistLoaded = false;
+  let playlistRequest = null;
+  music.volume = .45;
+  music.loop = true;
+
+  function trackTitle(filename) {
+    return filename.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase());
+  }
+  function renderPlaylist(songs) {
+    playlist.replaceChildren();
+    if (!songs.length) {
+      const empty = document.createElement('li');
+      empty.className = 'song-empty';
+      empty.textContent = 'No audio files yet. Upload an MP3, M4A, OGG, or WAV file to the repo’s audio/ folder.';
+      playlist.appendChild(empty);
+      return;
+    }
+    songs.forEach(song => {
+      const item = document.createElement('li');
+      const button = document.createElement('button');
+      const title = document.createElement('span');
+      const state = document.createElement('span');
+      button.type = 'button';
+      button.className = 'song-option';
+      button.setAttribute('aria-current', String(currentSong?.url === song.url));
+      title.className = 'song-option-name';
+      title.textContent = song.title;
+      state.className = 'song-option-state';
+      state.setAttribute('aria-hidden', 'true');
+      state.textContent = currentSong?.url === song.url && !music.paused ? '♫' : '▶';
+      button.append(title, state);
+      button.addEventListener('click', () => playSong(song));
+      item.appendChild(button);
+      playlist.appendChild(item);
+    });
+  }
+  function updatePlaybackControls() {
+    const playing = !music.paused;
+    musicToggle.disabled = !currentSong;
+    musicToggle.textContent = playing ? 'Pause song' : 'Play song';
+    musicButton.setAttribute('aria-pressed', String(playing));
+    musicButton.title = currentSong ? `${playing ? 'Playing' : 'Selected'}: ${currentSong.title}` : 'Choose a song';
+    if (availableSongs.length) renderPlaylist(availableSongs);
+  }
+  async function playSong(song) {
+    currentSong = song;
+    nowPlaying.textContent = song.title;
+    songStatus.textContent = 'Starting your song…';
+    music.src = song.url;
+    music.load();
+    updatePlaybackControls();
+    try {
+      await music.play();
+      songStatus.textContent = `Now playing: ${song.title}`;
+    } catch (_) {
+      songStatus.textContent = 'Tap “Play song” to start it on this device.';
+      musicToggle.textContent = 'Play song';
+    }
+    updatePlaybackControls();
+  }
+  async function loadSongs(force = false) {
+    if (playlistLoaded && !force) return;
+    if (playlistRequest && !force) return playlistRequest;
+    playlist.replaceChildren();
+    const loading = document.createElement('li');
+    loading.className = 'song-empty';
+    loading.textContent = 'Finding songs in audio/…';
+    playlist.appendChild(loading);
+    songStatus.textContent = 'Checking the GitHub playlist…';
+    playlistRequest = (async () => {
       try {
-        await music.play();
-        musicButton.setAttribute('aria-pressed', 'true');
-        musicButton.setAttribute('aria-label', 'Pause background music');
-        musicButton.title = 'Pause background music';
+        const response = await fetch(githubAudioApi, { headers: { Accept: 'application/vnd.github+json' } });
+        if (!response.ok) throw new Error(`GitHub returned ${response.status}`);
+        const files = await response.json();
+        availableSongs = files
+          .filter(file => file.type === 'file' && audioExtensions.test(file.name))
+          .map(file => ({ title: trackTitle(file.name), url: file.download_url }))
+          .filter(song => Boolean(song.url))
+          .sort((a, b) => a.title.localeCompare(b.title));
+        playlistLoaded = true;
+        renderPlaylist(availableSongs);
+        songStatus.textContent = availableSongs.length
+          ? 'Tap any song to play it. Add more tracks to audio/ on GitHub.'
+          : 'No songs uploaded yet. Add audio files to the repo’s audio/ folder.';
       } catch (_) {
-        musicButton.title = 'Music could not be played; try again';
+        // Local fallback keeps the existing track usable if GitHub is temporarily unavailable.
+        availableSongs = [{ title: 'Hypnotic', url: 'audio/hypnotic.mp3' }];
+        playlistLoaded = false;
+        renderPlaylist(availableSongs);
+        songStatus.textContent = 'Could not refresh GitHub just now; showing the current local track.';
+      } finally {
+        playlistRequest = null;
       }
+    })();
+    return playlistRequest;
+  }
+  function openSongMenu() {
+    songMenu.hidden = false;
+    musicButton.setAttribute('aria-expanded', 'true');
+    loadSongs();
+  }
+  function closeSongMenu() {
+    songMenu.hidden = true;
+    musicButton.setAttribute('aria-expanded', 'false');
+  }
+  musicButton.addEventListener('click', () => songMenu.hidden ? openSongMenu() : closeSongMenu());
+  $('#closeSongMenu').addEventListener('click', closeSongMenu);
+  $('#refreshSongs').addEventListener('click', () => loadSongs(true));
+  musicToggle.addEventListener('click', async () => {
+    if (!currentSong) return;
+    if (music.paused) {
+      try { await music.play(); songStatus.textContent = `Now playing: ${currentSong.title}`; }
+      catch (_) { songStatus.textContent = 'Could not start audio. Try selecting the song again.'; }
     } else {
       music.pause();
-      musicButton.setAttribute('aria-pressed', 'false');
-      musicButton.setAttribute('aria-label', 'Play background music');
-      musicButton.title = 'Play background music';
+      songStatus.textContent = `Paused: ${currentSong.title}`;
     }
+    updatePlaybackControls();
+  });
+  music.addEventListener('play', updatePlaybackControls);
+  music.addEventListener('pause', updatePlaybackControls);
+  music.addEventListener('error', () => {
+    if (currentSong) songStatus.textContent = `Could not play ${currentSong.title}. Check that the audio file is uploaded correctly.`;
+  });
+  document.addEventListener('click', event => {
+    if (!event.target.closest('.music-control')) closeSongMenu();
   });
 
   // Flip-to-reveal compliment cards.
