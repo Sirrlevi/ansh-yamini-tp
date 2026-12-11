@@ -7,7 +7,7 @@ const mountNode = document.getElementById('yamini-mascot-root');
 if (mountNode) {
   createRoot(mountNode).render(
     <InteractiveMascot
-      initiallyVisible={false}
+      initiallyVisible
       variant="classic"
       wandering
       emotes
