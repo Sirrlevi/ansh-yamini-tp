@@ -26,7 +26,7 @@
   function displayName(name) { return name.charAt(0).toUpperCase() + name.slice(1); }
   function applySelectedName(name) {
     const shownName = displayName(name);
-    $('.selected-name').forEach(item => { item.textContent = shownName; });
+    $$(' .selected-name'.trim()).forEach(item => { item.textContent = shownName; });
     $('#slides').setAttribute('aria-label', `A little personal note for ${shownName}`);
     const pageTitle = `A little question for ${shownName} ♡`;
     document.title = pageTitle;
