@@ -89,6 +89,7 @@ export function InteractiveMascot({
   const mascotRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const lastPointerRef = useRef({ x: 0, y: 0, time: 0 });
+  const machineStateRef = useRef<MascotState>('IDLE');
   const lastReactionRef = useRef(0);
   const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const speechTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -100,6 +101,7 @@ export function InteractiveMascot({
   const [hasAppeared, setHasAppeared] = useState(initiallyVisible);
   const [mood, setMoodState] = useState<MascotMood>('idle');
   const [machineState, setMachineState] = useState<MascotState>('IDLE');
+  machineStateRef.current = machineState;
   const [message, setMessage] = useState('');
   const [blinking, setBlinking] = useState(false);
   const [eyesWide, setEyesWide] = useState(false);
@@ -334,7 +336,7 @@ export function InteractiveMascot({
     let glanceTimer: ReturnType<typeof setTimeout>;
     const glance = () => {
       if (cancelled) return;
-      if (machineState === 'IDLE') {
+      if (machineStateRef.current === 'IDLE') {
         rawPupilX.set((Math.random() - 0.5) * 5.5);
         rawPupilY.set((Math.random() - 0.5) * 3.5);
         rawHeadTilt.set((Math.random() - 0.5) * 4);
@@ -342,7 +344,7 @@ export function InteractiveMascot({
       glanceTimer = setTimeout(glance, 2800 + Math.random() * 3000);
     };
     const walk = () => {
-      if (cancelled || !wandering || machineState !== 'IDLE') return;
+      if (cancelled || !wandering || machineStateRef.current !== 'IDLE') return;
       setMachineState('WANDERING');
       rawWanderX.set((Math.random() > 0.5 ? 1 : -1) * (25 + Math.random() * 42));
       setMoodState('wave');
@@ -361,7 +363,7 @@ export function InteractiveMascot({
       clearTimeout(glanceTimer);
       clearTimer(wanderingTimerRef.current);
     };
-  }, [clearTimer, machineState, rawHeadTilt, rawPupilX, rawPupilY, rawWanderX, visible, wandering]);
+  }, [clearTimer, rawHeadTilt, rawPupilX, rawPupilY, rawWanderX, visible, wandering]);
 
   // Scrolling down makes the mascot wave; scrolling up makes it look curious.
   useEffect(() => {
