@@ -94,6 +94,7 @@ const wait = (ms = 0) => new Promise((resolve) => window.setTimeout(resolve, ms)
 await wait(0);
 
 assert.equal(window.document.title, 'A little question for ' + testNames.proposalFor + ' ♡', 'The page title should use proposalFor from the config');
+assert.equal(window.document.getElementById('ogImageAlt').content, 'A little note for ' + testNames.proposalFor, 'Social image alt text should use proposalFor');
 assert.ok([...window.document.querySelectorAll('.selected-name')].every(node => node.textContent === testNames.proposalFor), 'All recipient-name slots should update from the config');
 assert.ok([...window.document.querySelectorAll('.proposed-by-name')].every(node => node.textContent === testNames.proposedBy), 'All proposer-name slots should update from the config');
 assert.ok([...window.document.querySelectorAll('.credits-name')].every(node => node.textContent === testNames.credits), 'All creator-credit slots should update from the config');
