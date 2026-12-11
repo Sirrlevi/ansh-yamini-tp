@@ -1,12 +1,12 @@
-# Happy Birthday, Yamini ♡
+# A Little Question for Yamini ♡
 
-A small, mobile-friendly birthday story for Yamini (11 December), with a React-powered animated bear mascot. Vite bundles the mascot for the static website; Netlify is configured to publish the production build from `dist/`.
+A mobile-friendly, interactive proposal note for Yamini, with a React-powered animated bear mascot. The 11-page experience builds to a static site with Vite and is configured for Netlify.
 
 ## What’s inside
 
-- An 11-page, swipeable birthday story with keyboard and on-screen navigation.
+- An 11-page, swipeable proposal story with keyboard and on-screen navigation.
 - An opening name picker (Violence, Violet, Yami, or Yamini); the chosen name is used throughout the story and remembered on that device.
-- Interactive compliment cards, a balloon pop, a heart-catching mini-game, a scratch-to-reveal card, a sticker gallery, and birthday notes.
+- Interactive appreciation cards, a letter reveal, a heart-catching mini-game, a scratch-to-reveal note, a sticker gallery, and personal notes.
 - A top-right song menu that discovers supported audio files in the public GitHub `audio/` folder. Tapping a track starts it immediately; music does not autoplay by itself.
 - A final, user-initiated Instagram handoff using the profile URL provided for Yamini. On compatible phones, the link may open in the Instagram app.
 - Responsive layout, accessible labels, and reduced-motion support.
@@ -76,7 +76,7 @@ window.dispatchEvent(new CustomEvent('yamini-mascot:react', {
 
 ### Local development and deployment
 
-This repository's original birthday page is static HTML. It now uses Vite to bundle only the React mascot while preserving the existing story and classic \`script.js\` behavior.
+This repository's original page is static HTML. It now uses Vite to bundle only the React mascot while preserving the existing story and classic \`script.js\` behavior.
 
 \`\`\`bash
 npm install
@@ -92,9 +92,9 @@ npm run preview
 
 The production build is written to \`dist/\`. \`netlify.toml\` is configured to run \`npm run build\` and publish that folder. The Vite config copies the original \`assets/\`, \`audio/\`, \`script.js\`, icons and stylesheet into the build so the existing gallery and music player continue to work.
 
-This is a React client component and can be imported into a Next.js app. The current birthday website itself has not been migrated to Next.js; Vite is used here to preserve the existing static site and its interactions.
+This is a React client component and can be imported into a Next.js app. The current website itself has not been migrated to Next.js; Vite is used here to preserve the existing static site and its interactions.
 
 
 ### Static-host fallback
 
-`mascot-fallback.js` and `mascot-fallback.css` provide a full interactive native-SVG runtime only when the React mount has not appeared after 1.2 seconds. It has its own spring-based eye/head tracking, proximity curiosity, fast-pointer pointing, random blinking and idle glances, drag and wander movement, contextual reactions to the birthday slides and controls, emotional face/arm poses, heart particles, speech bubbles and floating emotes. This keeps the mascot alive even on hosts that serve the source HTML without running the Vite build. If React mounts later, the fallback removes itself automatically. Both fallback files are copied into the production `dist/` output.
+`mascot-fallback.js` and `mascot-fallback.css` provide a full interactive native-SVG runtime only when the React mount has not appeared after 1.2 seconds. It has its own spring-based eye/head tracking, proximity curiosity, fast-pointer pointing, random blinking and idle glances, drag and wander movement, contextual reactions to the proposal slides and controls, emotional face/arm poses, heart particles, speech bubbles and floating emotes. This keeps the mascot alive even on hosts that serve the source HTML without running the Vite build. If React mounts later, the fallback removes itself automatically. Both fallback files are copied into the production `dist/` output.
