@@ -114,11 +114,25 @@ import proposalNames from './names.json';
 
   function goToPage(index) {
     const nextIndex = Math.max(0, Math.min(pages.length - 1, index));
-    if (typeof pages[nextIndex].scrollIntoView === 'function') {
-      pages[nextIndex].scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'nearest', inline: 'start' });
-    } else {
-      track.scrollLeft = nextIndex * (track.clientWidth || window.innerWidth);
+    const pageWidth = track.clientWidth || window.innerWidth;
+    const targetLeft = nextIndex * pageWidth;
+
+    // Scroll the horizontal story container itself. scrollIntoView() can scroll
+    // an inner slide or the page viewport on some mobile browsers instead.
+    try {
+      if (typeof track.scrollTo === 'function') {
+        track.scrollTo({
+          left: targetLeft,
+          top: 0,
+          behavior: reducedMotion ? 'auto' : 'smooth'
+        });
+      } else {
+        track.scrollLeft = targetLeft;
+      }
+    } catch (_) {
+      track.scrollLeft = targetLeft;
     }
+
     updateNavigation(nextIndex);
   }
 
