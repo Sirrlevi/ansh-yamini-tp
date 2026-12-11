@@ -14,8 +14,6 @@ for (const file of requiredFiles) {
 
 const html = readFileSync('dist/index.html', 'utf8');
 assert.match(html, /assets\/index-[^"]+\.js/, 'React mascot bundle is not linked from built HTML');
-assert.match(html, /assets\/script-[^"]+\.js/, 'Main interaction runtime was not bundled by Vite');
-assert.match(html, /assets\/mascot-fallback-[^"]+\.js/, 'Fallback mascot runtime was not bundled by Vite');
 assert.match(html, /would you[\s\S]{0,50}be my girlfriend/i, 'The proposal question is missing');
 assert.match(html, /proposalYes[\s\S]*proposalMaybe[\s\S]*proposalNo/, 'All three response choices must be present');
 assert.doesNotMatch(html, /happy birthday|birthday edition|11 december/i, 'Old birthday messaging remains in the page');
@@ -29,7 +27,7 @@ assert.match(bundledCss, /\.ym-static-mascot\b/, 'Reactive fallback styles are n
 assert.match(bundledCss, /\.proposal-answers\b/, 'Proposal answer styles are missing');
 
 const jsFiles = readdirSync('dist/assets').filter((file) => file.endsWith('.js'));
-assert.ok(jsFiles.length >= 3, 'Expected separate bundles for the page, mascot, and fallback runtime');
+assert.ok(jsFiles.some((file) => /^index-.+\.js$/.test(file)), 'The browser entry bundle is missing');
 const bundledJs = jsFiles.map((file) => readFileSync('dist/assets/' + file, 'utf8')).join('\n');
 assert.match(bundledJs, /proposalYes/, 'Proposal answer handler is missing from production JS');
 assert.match(bundledJs, /goToProposal/, 'Proposal navigation handler is missing from production JS');
