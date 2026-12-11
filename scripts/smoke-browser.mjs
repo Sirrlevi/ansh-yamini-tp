@@ -19,13 +19,20 @@ const window = new Window({ url: 'https://proposal.test/' });
 window.document.write(inertHtml);
 window.document.close();
 
+const slideTrack = window.document.getElementById('slides');
+Object.defineProperty(slideTrack, 'clientWidth', { configurable: true, value: 390 });
+
 window.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {} });
 window.requestAnimationFrame = (callback) => window.setTimeout(() => callback(window.performance.now() + 5000), 0);
 window.cancelAnimationFrame = (id) => window.clearTimeout(id);
 window.Element.prototype.animate = function () {
   return { onfinish: null, cancel() {}, play() {} };
 };
-window.HTMLElement.prototype.scrollIntoView = function () {};
+window.HTMLElement.prototype.scrollTo = function (options, y) {
+  const left = typeof options === 'object' && options !== null ? options.left : options;
+  this.scrollLeft = Number(left || 0);
+  this.dispatchEvent(new window.Event('scroll'));
+};
 window.HTMLCanvasElement.prototype.getContext = function () {
   const gradient = { addColorStop() {} };
   return {
@@ -116,8 +123,17 @@ assert.equal(get('bgm').paused, false, 'The opening tap should start music');
 
 get('next').click();
 assert.equal(get('currentPage').textContent, '02', 'Next navigation should advance to page 2');
+assert.equal(slideTrack.scrollLeft, 390, 'Next navigation must scroll the horizontal story container');
 get('prev').click();
 assert.equal(get('currentPage').textContent, '01', 'Previous navigation should return to page 1');
+assert.equal(slideTrack.scrollLeft, 0, 'Previous navigation must return the story container to the first page');
+get('pageDots').querySelectorAll('.page-dot')[3].click();
+assert.equal(get('currentPage').textContent, '04', 'Page dots should navigate to their selected page');
+assert.equal(slideTrack.scrollLeft, 1170, 'Page dots must scroll the story container to the selected page');
+slideTrack.scrollLeft = 780;
+slideTrack.dispatchEvent(new window.Event('scroll'));
+await wait(0);
+assert.equal(get('currentPage').textContent, '03', 'Manual horizontal swipes should update the current page');
 
 get('musicBtn').click();
 assert.equal(get('songMenu').hidden, false, 'Music button should open the song menu');
