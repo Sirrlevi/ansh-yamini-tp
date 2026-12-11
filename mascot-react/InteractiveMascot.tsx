@@ -345,7 +345,11 @@ export function InteractiveMascot({
       glanceTimer = setTimeout(glance, 2800 + Math.random() * 3000);
     };
     const walk = () => {
-      if (cancelled || !wandering || machineStateRef.current !== 'IDLE') return;
+      if (cancelled || !wandering) return;
+      if (machineStateRef.current !== 'IDLE') {
+        wanderingTimerRef.current = setTimeout(walk, 8500 + Math.random() * 8500);
+        return;
+      }
       setMachineState('WANDERING');
       rawWanderX.set((Math.random() > 0.5 ? 1 : -1) * (25 + Math.random() * 42));
       setMoodState('wave');
@@ -379,11 +383,9 @@ export function InteractiveMascot({
       if (now - lastReacted < 850) return;
       lastReacted = now;
       if (direction === 'down') {
-        setMachineState('INTERACTIVE');
-        setMood('wave', 'look at you go ♡');
+        react('wave', { message: 'look at you go ♡' });
       } else {
-        setMachineState('TRACKING');
-        setMood('curious', 'going back for a look?');
+        react('curious', { message: 'going back for a look?' });
       }
     };
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -395,15 +397,14 @@ export function InteractiveMascot({
       if (Math.abs(nextOffset - lastSlideOffset) < 8) return;
       const direction = nextOffset > lastSlideOffset ? 'next' : 'previous';
       lastSlideOffset = nextOffset;
-      setMachineState('INTERACTIVE');
-      setMood('wave', direction === 'next' ? 'one page at a time ♡' : 'looking back?');
+      react('wave', { message: direction === 'next' ? 'one page at a time ♡' : 'looking back?' });
     };
     slides?.addEventListener('scroll', onSlidesScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
       slides?.removeEventListener('scroll', onSlidesScroll);
     };
-  }, [setMood, visible]);
+  }, [react, visible]);
 
   // React to meaningful controls elsewhere on the birthday page.
   useEffect(() => {
