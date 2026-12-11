@@ -17,6 +17,7 @@
   let blinkTimer = 0;
   let wanderTimer = 0;
   let emoteTimer = 0;
+  let glanceTimer = 0;
   let destroyed = false;
   let visible = true;
   let slideIndex = 0;
@@ -162,6 +163,7 @@
     startBlinking();
     scheduleWander();
     scheduleEmotes();
+    scheduleGlances();
     startAnimation();
   };
 
@@ -205,7 +207,7 @@
     '    <g class="ym-static-mascot__cheeks"><ellipse cx="71" cy="108" rx="13" ry="8" fill="#f5a9bb" opacity=".8"/><ellipse cx="151" cy="108" rx="13" ry="8" fill="#f5a9bb" opacity=".8"/></g>',
     '    <g class="ym-static-mascot__eyes-open"><g class="ym-static-mascot__pupils"><ellipse cx="84" cy="83" rx="4.3" ry="6.7" fill="#382322"/><ellipse cx="132" cy="83" rx="4.3" ry="6.7" fill="#382322"/><circle cx="85.5" cy="80.5" r="1.5" fill="#fff"/><circle cx="133.5" cy="80.5" r="1.5" fill="#fff"/></g></g>',
     '    <g class="ym-static-mascot__eyes-closed" opacity="0" fill="none" stroke="#402626" stroke-width="5.5" stroke-linecap="round"><path d="M75 86q9-11 18 0"/><path d="M123 86q9-11 18 0"/></g>',
-    '    <g class="ym-static-mascot__mouth"><path d="M103 91q6 5 12 0m-6 2v5m0 0q-5 6-10 1m10-1q5 6 10 1" fill="none" stroke="#402626" stroke-width="3.8" stroke-linecap="round"/></g>',
+    '    <g class="ym-static-mascot__mouth"><path class="ym-mouth-neutral" d="M103 91q6 5 12 0m-6 2v5m0 0q-5 6-10 1m10-1q5 6 10 1" fill="none" stroke="#402626" stroke-width="3.8" stroke-linecap="round"/><path class="ym-mouth-smile" d="M101 92q10 14 21 0" fill="#f28da3" stroke="#402626" stroke-width="4" stroke-linecap="round"/><ellipse class="ym-mouth-o" cx="111" cy="98" rx="6" ry="8" fill="#9e5369" stroke="#402626" stroke-width="3.5"/></g>',
     '   </g>',
     '   <g class="ym-static-mascot__left-arm"><path d="M74 133c-19 6-27 20-24 33 2 10 11 14 20 10 7-3 11-11 12-19" fill="#fffdfb" stroke="#402626" stroke-width="6.5" stroke-linecap="round"/></g>',
     '   <g class="ym-static-mascot__right-arm"><path d="M147 132c18 5 25 18 23 31-2 11-11 15-20 11-7-3-10-10-10-18" fill="#fffdfb" stroke="#402626" stroke-width="6.5" stroke-linecap="round"/></g>',
@@ -381,6 +383,25 @@
         scheduleWander();
       }, 2300);
     }, 10500 + Math.random() * 14000);
+  };
+
+  const scheduleGlances = () => {
+    clearTimeout(glanceTimer);
+    glanceTimer = setTimeout(() => {
+      if (root && visible && state.machine === 'IDLE' && Date.now() - lastActionAt > 2400) {
+        state.targetEyeX = random([-4, -2.5, 2.5, 4, 0]);
+        state.targetEyeY = random([-2.5, 0, 1.5, 2.5]);
+        state.targetHead = random([-4, -2, 0, 2, 4]);
+        setTimeout(() => {
+          if (root && state.machine === 'IDLE') {
+            state.targetEyeX = 0;
+            state.targetEyeY = 0;
+            state.targetHead = 0;
+          }
+        }, 700);
+      }
+      scheduleGlances();
+    }, 2700 + Math.random() * 3100);
   };
 
   const scheduleEmotes = () => {
@@ -565,6 +586,7 @@
     clearTimeout(blinkTimer);
     clearTimeout(wanderTimer);
     clearTimeout(emoteTimer);
+    clearTimeout(glanceTimer);
   };
 
   // React gets priority. This runtime only mounts if a real React mascot did not
@@ -594,7 +616,6 @@
   startTimer = setTimeout(() => {
     if (!mount.querySelector('.ym-mascot-fixed')) {
       buildFallback();
-      if (observer) observer.disconnect();
     }
   }, 1200);
 
