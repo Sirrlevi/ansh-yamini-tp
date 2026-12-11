@@ -88,7 +88,7 @@ const errors = [];
 window.addEventListener('error', (event) => errors.push(event.error || event.message));
 const scriptBody = script.replace(/^import proposalNames from ['"]\.\/names\.json['"];?\s*/m, '');
 assert.notEqual(scriptBody, script, 'The proposal script must import names.json');
-window.eval('const proposalNames = ' + JSON.stringify(testNames) + ';\\n' + scriptBody);
+window.eval('const proposalNames = ' + JSON.stringify(testNames) + ';\n' + scriptBody);
 
 const wait = (ms = 0) => new Promise((resolve) => window.setTimeout(resolve, ms));
 await wait(0);
