@@ -469,7 +469,8 @@ export function InteractiveMascot({
       if (now - lastReactionRef.current < 950) return;
       const slide = control.closest('.slide');
       const slideIndex = slide ? Array.from(document.querySelectorAll('.slide')).indexOf(slide) : -1;
-      if (control.id === 'proposalYes') react('love', { message: 'you just made me smile ♡' });
+      if (control.id === 'goToProposal') react('wave', { message: 'here comes the question ♡' });
+      else if (control.id === 'proposalYes') react('love', { message: 'you just made me smile ♡' });
       else if (control.id === 'proposalMaybe') react('thinking', { message: 'take all the time you need' });
       else if (control.id === 'proposalNo') react('wave', { message: 'thank you for being honest' });
       else if (control.classList.contains('gallery-button')) react('gallery');
