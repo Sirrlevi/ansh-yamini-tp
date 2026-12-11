@@ -546,7 +546,7 @@
     else if (id === 'proposalyes') react('love', { message: 'you just made me smile ♡' });
     else if (id === 'proposalmaybe') react('thinking', { message: 'take all the time you need' });
     else if (id === 'proposalno') react('wave', { message: 'thank you for being honest' });
-    else if (id === 'gop proposal') react('wave');
+    else if (id === 'gotoproposal') react('wave', { message: 'here comes the question ♡' });
     else if (id === 'measure') react('success', { message: 'zero pressure, promise ♡' });
     else if (id === 'musicBtn' || /music|song|playlist/.test(label)) react('music');
     else if (control.classList.contains('gallery-button') || index === 6) react('gallery');
