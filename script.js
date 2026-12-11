@@ -5,7 +5,7 @@
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hearts = ['♡', '♥', '✦', '🌸', '🎀', '✨', '🩷'];
-  const birthdayBits = ['🎂', '🎀', '✦', '♡', '🌸', '✨'];
+  const proposalBits = ['♡', '♥', '✦', '🌸', '✨', '🩷'];
   const pick = list => list[Math.floor(Math.random() * list.length)];
   const rand = (min, max) => min + Math.random() * (max - min);
 
@@ -22,31 +22,22 @@
   let activePage = 0;
   let scrollFrame = 0;
 
-  const allowedNames = ['violence', 'violet', 'yami', 'yamini'];
-  const nameStorageKey = 'yaminiBirthdayDisplayName';
-  const nameOptions = $('#nameOptions');
-  let savedName = 'yamini';
-  try { savedName = localStorage.getItem(nameStorageKey) || savedName; } catch (_) { /* Storage is optional. */ }
-  let selectedName = allowedNames.includes(savedName.toLowerCase()) ? savedName.toLowerCase() : 'yamini';
+  const selectedName = 'yamini';
   function displayName(name) { return name.charAt(0).toUpperCase() + name.slice(1); }
   function applySelectedName(name) {
-    selectedName = name;
     const shownName = displayName(name);
-    $$('.selected-name').forEach(item => { item.textContent = shownName; });
-    $('#slides').setAttribute('aria-label', `${shownName}’s birthday story`);
-    const pageTitle = `Happy Birthday, ${shownName} ♡`;
+    $('.selected-name').forEach(item => { item.textContent = shownName; });
+    $('#slides').setAttribute('aria-label', `A little personal note for ${shownName}`);
+    const pageTitle = `A little question for ${shownName} ♡`;
     document.title = pageTitle;
     $('#pageTitle').textContent = pageTitle;
-    $('#pageDescription').content = `A little birthday celebration for ${shownName}, made with love.`;
+    const description = `A personal note for ${shownName}. One honest question, with no pressure to answer a certain way.`;
+    $('#pageDescription').content = description;
     $('#ogTitle').content = pageTitle;
-    $('#ogDescription').content = `A little birthday celebration for ${shownName}, made with love.`;
+    $('#ogDescription').content = description;
     $('#twitterTitle').content = pageTitle;
-    $('#twitterDescription').content = `A little birthday celebration for ${shownName}, made with love.`;
-    try { localStorage.setItem(nameStorageKey, name); } catch (_) { /* Name selection still works without storage. */ }
-    $$('.name-option', nameOptions).forEach(button => button.setAttribute('aria-pressed', String(button.dataset.name === name)));
+    $('#twitterDescription').content = description;
   }
-  nameOptions.innerHTML = allowedNames.map(name => `<button class="name-option" type="button" data-name="${name}" aria-pressed="false">${displayName(name)}</button>`).join('');
-  $$('.name-option', nameOptions).forEach(button => button.addEventListener('click', () => applySelectedName(button.dataset.name)));
   applySelectedName(selectedName);
 
   function burst(x, y, count = 18, symbols = hearts) {
@@ -152,7 +143,7 @@
 
   $('#start').addEventListener('click', event => {
     const box = event.currentTarget.getBoundingClientRect();
-    burst(box.left + box.width / 2, box.top + box.height / 2, 25, birthdayBits);
+    burst(box.left + box.width / 2, box.top + box.height / 2, 25, proposalBits);
     intro.classList.add('is-dismissed');
     intro.setAttribute('aria-hidden', 'true');
     topbar.hidden = false;
@@ -325,9 +316,9 @@
 
   // Flip-to-reveal compliment cards.
   const compliments = [
-    { icon: '✧', title: 'The smile', text: 'The sort that stays in someone’s mind.' },
-    { icon: '♡', title: 'The style', text: 'Always feels like you—never trying too hard.' },
-    { icon: '✦', title: 'The presence', text: 'You make people feel at ease, just by being there.' }
+    { icon: '✧', title: 'The smile', text: 'It has a way of making an ordinary moment better.' },
+    { icon: '♡', title: 'Your vibe', text: 'There is something about the way you are that stands out.' },
+    { icon: '✦', title: 'Talking to you', text: 'I keep wanting the conversation to last a little longer.' }
   ];
   $('#cards').innerHTML = compliments.map((item, index) => `
     <button class="compliment-card" type="button" aria-pressed="false" aria-label="Reveal compliment ${index + 1}">
@@ -345,7 +336,7 @@
     }
   }));
 
-  // Balloon pop.
+  // Open the little letter.
   $('#balloon').addEventListener('click', event => {
     const balloon = event.currentTarget;
     if (balloon.disabled) return;
@@ -356,12 +347,12 @@
       balloon.hidden = true;
       $('#balloonReveal').hidden = false;
       $('#balloonHint').hidden = true;
-      burst(box.left + box.width / 2, box.top + box.height / 2, 24, birthdayBits);
+      burst(box.left + box.width / 2, box.top + box.height / 2, 24, proposalBits);
       chime();
     }, reducedMotion ? 20 : 330);
   });
 
-  // Catch 10 hearts. Only runs while its slide is visible.
+  // A tiny heart-catching intermission. It only runs while the slide is visible.
   const game = $('#game');
   let caught = 0;
   let gameFinished = false;
@@ -376,7 +367,7 @@
     heart.className = 'falling-heart';
     heart.type = 'button';
     heart.textContent = pick(['♡', '♥', '🩷', '🌸', '✦']);
-    heart.setAttribute('aria-label', 'Catch this birthday heart');
+    heart.setAttribute('aria-label', 'Catch this little heart');
     heart.style.left = `${rand(4, 86)}%`;
     game.appendChild(heart);
     const fall = heart.animate([
@@ -397,9 +388,9 @@
       if (caught >= 10) {
         gameFinished = true;
         stopGameLoop();
-        $('#gameMessage').textContent = 'A full set of birthday wishes, just for you.';
+        $('#gameMessage').textContent = 'You caught every little heart. Consider that a tiny standing ovation.';
         chime();
-        burst(innerWidth / 2, innerHeight / 2, 30, birthdayBits);
+        burst(innerWidth / 2, innerHeight / 2, 30, proposalBits);
       }
     }, { once: true });
   }
@@ -453,7 +444,7 @@
         revealed = true;
         canvas.classList.add('is-cleared');
         const box = canvas.getBoundingClientRect();
-        burst(box.left + box.width / 2, box.top + box.height / 2, 18, birthdayBits);
+        burst(box.left + box.width / 2, box.top + box.height / 2, 18, proposalBits);
         chime();
       }
     }
@@ -496,13 +487,13 @@
   $('#closeLightbox').addEventListener('click', closeLightbox);
   lightbox.addEventListener('click', event => { if (event.target === lightbox) closeLightbox(); });
 
-  // Choose an envelope to reveal one of the birthday notes.
+  // Open an envelope to reveal a little note.
   const notes = [
-    'Your laugh makes even the ordinary bits feel special.',
-    'You make looking lovely seem entirely unintentional.',
-    'Take the bigger slice of cake. Today, nobody gets to argue.'
+    'I like how easy it is to smile when I am talking to you.',
+    'I keep finding little reasons to want to know you better.',
+    'I would like to make a memory with you, one simple date at a time.'
   ];
-  $('#notes').innerHTML = notes.map((_, index) => `<button class="envelope-button" type="button" aria-label="Open birthday note ${index + 1}" aria-pressed="false">✉</button>`).join('');
+  $('#notes').innerHTML = notes.map((_, index) => `<button class="envelope-button" type="button" aria-label="Open personal note ${index + 1}" aria-pressed="false">✉</button>`).join('');
   $$('.envelope-button').forEach((button, index) => button.addEventListener('click', () => {
     $$('.envelope-button').forEach(item => item.setAttribute('aria-pressed', 'false'));
     button.setAttribute('aria-pressed', 'true');
@@ -512,7 +503,7 @@
     chime();
   }));
 
-  // A deliberately playful, non-serious birthday meter.
+  // Reassurance meter: the answer is hers, and there is genuinely no pressure.
   $('#measure').addEventListener('click', event => {
     const button = event.currentTarget;
     if (button.disabled) return;
@@ -520,47 +511,50 @@
     const meter = $('#meter');
     const copy = $('#meterCopy');
     const startTime = performance.now();
-    const duration = reducedMotion ? 150 : 1050;
+    const duration = reducedMotion ? 150 : 850;
     function tick(now) {
       const portion = Math.min(1, (now - startTime) / duration);
-      meter.textContent = `${Math.round(portion * 100)}%`;
+      meter.textContent = `${Math.round((1 - portion) * 100)}%`;
       if (portion < 1) requestAnimationFrame(tick);
       else {
-        meter.textContent = '∞%';
-        copy.textContent = 'As much as you want. It’s your day.';
+        meter.textContent = '0%';
+        copy.textContent = 'A yes, a maybe, or a no are all okay. Take your time.';
         const box = meter.getBoundingClientRect();
-        burst(box.left + box.width / 2, box.top + box.height / 2, 20, birthdayBits);
+        burst(box.left + box.width / 2, box.top + box.height / 2, 12, ['♡', '✦', '🩷']);
         chime();
       }
     }
     requestAnimationFrame(tick);
   });
 
-  // Hug overlay and return to the story.
-  const hugOverlay = $('#hugOverlay');
-  function closeHug() { hugOverlay.hidden = true; }
-  $('#hug').addEventListener('click', () => {
-    hugOverlay.hidden = false;
-    $('#closeHug').focus();
-    chime();
-    burst(innerWidth / 2, innerHeight / 2, 24, ['♡', '♥', '🩷', '✨']);
-  });
-  $('#closeHug').addEventListener('click', closeHug);
-  hugOverlay.addEventListener('click', event => { if (event.target === hugOverlay) closeHug(); });
+  $('#goToProposal').addEventListener('click', () => goToPage(pages.findIndex(page => page.classList.contains('slide-finale'))));
 
-  // The final slide's Instagram link is a deliberate, user-initiated handoff.
+  // Give each answer the same respect. No guilt, pressure, or forced follow-up.
+  const proposalResponse = $('#proposalResponse');
+  function answerProposal(message, mood, symbols) {
+    proposalResponse.textContent = message;
+    proposalResponse.hidden = false;
+    const box = proposalResponse.getBoundingClientRect();
+    if (symbols) burst(box.left + box.width / 2, box.top + box.height / 2, 18, symbols);
+    chime();
+    window.YaminiMascot?.react(mood, { message: mood === 'love' ? 'you just made me smile ♡' : 'thank you for being honest' });
+  }
+  $('#proposalYes').addEventListener('click', () => {
+    answerProposal('You just made me smile. Let’s plan something nice together — no rush, just something we can both look forward to. ♡', 'love', ['♡', '♥', '🩷', '✨']);
+  });
+  $('#proposalMaybe').addEventListener('click', () => {
+    answerProposal('That’s completely okay. Take all the time you need. You don’t owe me an answer right now. ♡', 'thinking', ['♡', '✦']);
+  });
+  $('#proposalNo').addEventListener('click', () => {
+    answerProposal('Thank you for being honest with me. I respect how you feel, and I won’t make it awkward. ♡', 'shy', ['♡']);
+  });
+
+  // Continue to the final reassurance page, or replay the note from the beginning.
   $('#lastNote').addEventListener('click', () => {
     const box = $('#lastNote').getBoundingClientRect();
-    burst(box.left + box.width / 2, box.top + box.height / 2, 24, birthdayBits);
+    burst(box.left + box.width / 2, box.top + box.height / 2, 14, ['♡', '✦', '🩷']);
     chime();
     setTimeout(() => goToPage(pages.length - 1), reducedMotion ? 50 : 360);
   });
   $('#replay').addEventListener('click', () => goToPage(0));
-
-  // Keep the profile link pointed at the exact address provided by the user.
-  const instagramLink = $('#instagramLink');
-  instagramLink.addEventListener('click', () => {
-    const box = instagramLink.getBoundingClientRect();
-    burst(box.left + box.width / 2, box.top + box.height / 2, 9, ['♡', '✦']);
-  });
 })();
