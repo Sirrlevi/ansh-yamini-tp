@@ -176,7 +176,11 @@
   const musicToggle = $('#musicToggle');
   const githubAudioApi = 'https://api.github.com/repos/Sirrlevi/ansh-yamini-tp/contents/audio?ref=main';
   const audioExtensions = /\.(mp3|m4a|aac|ogg|wav|flac|opus|webm)$/i;
-  let availableSongs = [];
+  const localFallbackSongs = [
+    { title: 'High On You', url: 'audio/High-On-You.mp3' },
+    { title: 'Hypnotic', url: 'audio/hypnotic.mp3' }
+  ];
+  let availableSongs = localFallbackSongs.slice();
   let currentSong = null;
   let playlistLoaded = false;
   let playlistRequest = null;
@@ -202,12 +206,12 @@
       const state = document.createElement('span');
       button.type = 'button';
       button.className = 'song-option';
-      button.setAttribute('aria-current', String(currentSong?.url === song.url));
+      button.setAttribute('aria-current', String(currentSong?.title === song.title));
       title.className = 'song-option-name';
       title.textContent = song.title;
       state.className = 'song-option-state';
       state.setAttribute('aria-hidden', 'true');
-      state.textContent = currentSong?.url === song.url && !music.paused ? '♫' : '▶';
+      state.textContent = currentSong?.title === song.title && !music.paused ? '♫' : '▶';
       button.append(title, state);
       button.addEventListener('click', () => playSong(song));
       item.appendChild(button);
@@ -233,6 +237,7 @@
       await music.play();
       songStatus.textContent = `Now playing: ${song.title}`;
     } catch (_) {
+      firstTapAutoplayPending = true;
       songStatus.textContent = 'Tap “Play song” to start it on this device.';
       musicToggle.textContent = 'Play song';
     }
@@ -259,21 +264,33 @@
           .sort((a, b) => a.title.localeCompare(b.title));
         playlistLoaded = true;
         renderPlaylist(availableSongs);
-        songStatus.textContent = availableSongs.length
-          ? 'Tap any song to play it. Add more tracks to audio/ on GitHub.'
-          : 'No songs uploaded yet. Add audio files to the repo’s audio/ folder.';
+        songStatus.textContent = currentSong
+          ? `${music.paused ? 'Selected' : 'Now playing'}: ${currentSong.title}`
+          : availableSongs.length
+            ? 'Tap any song to play it. Add more tracks to audio/ on GitHub.'
+            : 'No songs uploaded yet. Add audio files to the repo’s audio/ folder.';
       } catch (_) {
-        // Local fallback keeps the existing track usable if GitHub is temporarily unavailable.
-        availableSongs = [{ title: 'Hypnotic', url: 'audio/hypnotic.mp3' }];
+        // Local fallbacks keep repository tracks usable when GitHub is temporarily unavailable.
+        availableSongs = localFallbackSongs.slice();
         playlistLoaded = false;
         renderPlaylist(availableSongs);
-        songStatus.textContent = 'Could not refresh GitHub just now; showing the current local track.';
+        songStatus.textContent = currentSong && !music.paused
+          ? `Now playing: ${currentSong.title}`
+          : 'Could not refresh GitHub just now; showing the current local tracks.';
       } finally {
         playlistRequest = null;
       }
     })();
     return playlistRequest;
   }
+  let firstTapAutoplayPending = true;
+  document.addEventListener('click', event => {
+    if (!firstTapAutoplayPending || !event.isTrusted || !availableSongs.length) return;
+    firstTapAutoplayPending = false;
+    // Media playback needs a real user gesture on mobile browsers; shuffle on the first tap.
+    void playSong(pick(availableSongs));
+  }, { capture: true });
+  loadSongs();
   function openSongMenu() {
     songMenu.hidden = false;
     musicButton.setAttribute('aria-expanded', 'true');
