@@ -196,11 +196,6 @@
   border-color: #e2b5c2;
 }
 
-.ym-mascot-fixed[data-mood="shy"] #ym-cheek-left,
-.ym-mascot-fixed[data-mood="shy"] #ym-cheek-right {
-  filter: saturate(1.18);
-}
-
 .ym-mascot-fixed[data-variant="sleepyhead"] .ym-mascot-svg {
   filter: saturate(.91);
 }
