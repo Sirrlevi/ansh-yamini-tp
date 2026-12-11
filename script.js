@@ -31,9 +31,9 @@ import proposalNames from './names.json';
   const creditsName = cleanName(proposalNames.credits, 'Neeraj');
 
   function applySelectedName(name) {
-    $('.selected-name').forEach(item => { item.textContent = name; });
-    $('.proposed-by-name').forEach(item => { item.textContent = proposedByName; });
-    $('.credits-name').forEach(item => { item.textContent = creditsName; });
+    $$('.selected-name').forEach(item => { item.textContent = name; });
+    $$('.proposed-by-name').forEach(item => { item.textContent = proposedByName; });
+    $$('.credits-name').forEach(item => { item.textContent = creditsName; });
     $('#intro').setAttribute('aria-label', `A personal note for ${name}`);
     $('#slides').setAttribute('aria-label', `A little personal note for ${name}`);
     const pageTitle = `A little question for ${name} ♡`;
