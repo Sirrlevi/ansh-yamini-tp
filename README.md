@@ -97,4 +97,4 @@ This is a React client component and can be imported into a Next.js app. The cur
 
 ### Static-host fallback
 
-`mascot-fallback.js` and `mascot-fallback.css` provide a small native-SVG mascot only when the React mount has not appeared after 1.8 seconds. This prevents a blank mascot slot on hosts that serve the source HTML without running the Vite build. The fallback removes itself automatically if the React component mounts later.
+`mascot-fallback.js` and `mascot-fallback.css` provide a full interactive native-SVG runtime only when the React mount has not appeared after 1.2 seconds. It has its own spring-based eye/head tracking, proximity curiosity, fast-pointer pointing, random blinking and idle glances, drag and wander movement, contextual reactions to the birthday slides and controls, emotional face/arm poses, heart particles, speech bubbles and floating emotes. This keeps the mascot alive even on hosts that serve the source HTML without running the Vite build. If React mounts later, the fallback removes itself automatically. Both fallback files are copied into the production `dist/` output.
