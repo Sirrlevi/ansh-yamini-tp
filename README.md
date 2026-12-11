@@ -5,10 +5,10 @@ A mobile-friendly, interactive proposal note for Yamini, with a React-powered an
 ## What’s inside
 
 - An 11-page, swipeable proposal story with keyboard and on-screen navigation.
-- An opening name picker (Violence, Violet, Yami, or Yamini); the chosen name is used throughout the story and remembered on that device.
+- A proposal written for Yamini, with her name used consistently throughout the note.
 - Interactive appreciation cards, a letter reveal, a heart-catching mini-game, a scratch-to-reveal note, a sticker gallery, and personal notes.
 - A top-right song menu that discovers supported audio files in the public GitHub `audio/` folder. Tapping a track starts it immediately; music does not autoplay by itself.
-- A final, user-initiated Instagram handoff using the profile URL provided for Yamini. On compatible phones, the link may open in the Instagram app.
+- A direct relationship question with three honest choices: yes, I need a little time, or no. Every answer is accepted without pressure.
 - Responsive layout, accessible labels, and reduced-motion support.
 
 ## Assets
@@ -92,7 +92,7 @@ npm run preview
 
 The production build is written to \`dist/\`. \`netlify.toml\` is configured to run \`npm run build\` and publish that folder. The Vite config copies the original \`assets/\`, \`audio/\`, \`script.js\`, icons and stylesheet into the build so the existing gallery and music player continue to work.
 
-This is a React client component and can be imported into a Next.js app. The current website itself has not been migrated to Next.js; Vite is used here to preserve the existing static site and its interactions.
+This is a React client component and can be imported into a Next.js app. The current proposal site itself has not been migrated to Next.js; Vite is used here to preserve the existing static site and its interactions.
 
 
 ### Static-host fallback
