@@ -13,6 +13,12 @@ for (const file of requiredFiles) {
 }
 
 const html = readFileSync('dist/index.html', 'utf8');
+const names = JSON.parse(readFileSync('names.json', 'utf8'));
+assert.deepEqual(Object.keys(names).sort(), ['credits', 'proposedBy', 'proposalFor'], 'names.json must contain exactly three fields');
+for (const field of ['proposedBy', 'proposalFor', 'credits']) {
+  assert.equal(typeof names[field], 'string', 'names.json field must be a string: ' + field);
+  assert.ok(names[field].trim(), 'names.json field cannot be blank: ' + field);
+}
 assert.match(html, /assets\/index-[^"]+\.js/, 'React mascot bundle is not linked from built HTML');
 assert.match(html, /would you[\s\S]{0,50}be my girlfriend/i, 'The proposal question is missing');
 assert.match(html, /proposalYes[\s\S]*proposalMaybe[\s\S]*proposalNo/, 'All three response choices must be present');
