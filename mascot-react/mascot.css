@@ -253,3 +253,46 @@
     transition-duration: .01ms !important;
   }
 }
+
+/* Physical reactions: small body shifts make the state machine visible, not just textual. */
+.ym-mascot-fixed[data-state="WANDERING"] .ym-mascot-svg {
+  animation: ym-react-walk .42s ease-in-out infinite alternate;
+  transform-origin: 50% 90%;
+}
+.ym-mascot-fixed[data-state="WANDERING"] .ym-mascot-inner {
+  filter: drop-shadow(0 11px 10px rgba(74, 39, 49, .12));
+}
+.ym-mascot-fixed[data-state="CURIOUS"] .ym-mascot-svg {
+  transform-origin: 50% 55%;
+}
+.ym-mascot-fixed[data-mood="shy"] .ym-mascot-svg {
+  animation: ym-react-shy 1.8s ease-in-out infinite;
+}
+.ym-mascot-fixed[data-mood="sleepy"] .ym-mascot-svg {
+  animation: ym-react-sleepy 3.8s ease-in-out infinite;
+}
+.ym-mascot-fixed[data-mood="celebrate"] .ym-mascot-right-arm {
+  transform-origin: 24% 20%;
+}
+.ym-mascot-fixed[data-mood="thinking"] .ym-mascot-svg {
+  filter: drop-shadow(0 9px 10px rgba(74, 39, 49, .1));
+}
+@keyframes ym-react-walk {
+  from { transform: translateY(0) rotate(-2.5deg); }
+  to { transform: translateY(-5px) rotate(2.5deg); }
+}
+@keyframes ym-react-shy {
+  0%, 100% { transform: translateX(0) rotate(-1.5deg); }
+  50% { transform: translateX(2px) rotate(1.5deg); }
+}
+@keyframes ym-react-sleepy {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(2px) scale(.99); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ym-mascot-fixed[data-state="WANDERING"] .ym-mascot-svg,
+  .ym-mascot-fixed[data-mood="shy"] .ym-mascot-svg,
+  .ym-mascot-fixed[data-mood="sleepy"] .ym-mascot-svg {
+    animation: none !important;
+  }
+}
