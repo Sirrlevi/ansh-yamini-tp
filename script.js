@@ -43,6 +43,7 @@ import proposalNames from './names.json';
     $('#pageDescription').content = description;
     $('#ogTitle').content = pageTitle;
     $('#ogDescription').content = description;
+    $('#ogImageAlt').content = `A little note for ${name}`;
     $('#twitterTitle').content = pageTitle;
     $('#twitterDescription').content = description;
   }
