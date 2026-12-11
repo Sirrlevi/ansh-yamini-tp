@@ -1,0 +1,159 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { Window } from 'happy-dom';
+
+const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
+const script = await readFile(new URL('../script.js', import.meta.url), 'utf8');
+const inertHtml = html
+  .replace(/<script\b[\s\S]*?<\/script>/gi, '')
+  .replace(/<link\b(?=[^>]*rel=["']stylesheet["'])[^>]*>/gi, '');
+
+const window = new Window({ url: 'https://proposal.test/' });
+window.document.write(inertHtml);
+window.document.close();
+
+window.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {} });
+window.requestAnimationFrame = (callback) => window.setTimeout(() => callback(window.performance.now() + 5000), 0);
+window.cancelAnimationFrame = (id) => window.clearTimeout(id);
+window.Element.prototype.animate = function () {
+  return { onfinish: null, cancel() {}, play() {} };
+};
+window.HTMLElement.prototype.scrollIntoView = function () {};
+window.HTMLCanvasElement.prototype.getContext = function () {
+  const gradient = { addColorStop() {} };
+  return {
+    fillStyle: '',
+    font: '',
+    textAlign: '',
+    createLinearGradient: () => gradient,
+    fillRect() {},
+    fillText() {},
+    beginPath() {},
+    arc() {},
+    fill() {},
+    getImageData: () => ({ data: new Uint8ClampedArray(256) }),
+  };
+};
+window.HTMLMediaElement.prototype.load = function () {};
+Object.defineProperty(window.HTMLMediaElement.prototype, 'paused', {
+  configurable: true,
+  get() { return this.__playing !== true; },
+});
+window.HTMLMediaElement.prototype.play = function () {
+  this.__playing = true;
+  this.dispatchEvent(new window.Event('play'));
+  return Promise.resolve();
+};
+window.HTMLMediaElement.prototype.pause = function () {
+  this.__playing = false;
+  this.dispatchEvent(new window.Event('pause'));
+};
+class FakeAudioContext {
+  currentTime = 0;
+  destination = {};
+  createOscillator() {
+    return {
+      type: 'sine',
+      frequency: { value: 0 },
+      connect() {},
+      start() {},
+      stop() {},
+    };
+  }
+  createGain() {
+    return {
+      gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} },
+      connect() {},
+    };
+  }
+  close() { return Promise.resolve(); }
+}
+window.AudioContext = FakeAudioContext;
+window.fetch = async () => ({
+  ok: true,
+  json: async () => [
+    { type: 'file', name: 'High-On-You.mp3', download_url: 'https://audio.test/High-On-You.mp3' },
+    { type: 'file', name: 'hypnotic.mp3', download_url: 'https://audio.test/hypnotic.mp3' },
+  ],
+});
+
+const errors = [];
+window.addEventListener('error', (event) => errors.push(event.error || event.message));
+window.eval(script);
+
+const wait = (ms = 0) => new Promise((resolve) => window.setTimeout(resolve, ms));
+await wait(0);
+
+const get = (id) => {
+  const element = window.document.getElementById(id);
+  assert.ok(element, 'Expected #' + id + ' to exist');
+  return element;
+};
+
+get('start').click();
+assert.equal(get('slides').hidden, false, 'Start button should reveal the story');
+assert.equal(get('storyControls').hidden, false, 'Start button should reveal navigation');
+assert.equal(get('topbar').hidden, false, 'Start button should reveal the top bar');
+await wait(0);
+assert.notEqual(get('bgm').getAttribute('src'), null, 'The opening tap should select a soundtrack');
+assert.equal(get('bgm').paused, false, 'The opening tap should start music');
+
+get('next').click();
+assert.equal(get('currentPage').textContent, '02', 'Next navigation should advance to page 2');
+get('prev').click();
+assert.equal(get('currentPage').textContent, '01', 'Previous navigation should return to page 1');
+
+get('musicBtn').click();
+assert.equal(get('songMenu').hidden, false, 'Music button should open the song menu');
+await wait(0);
+assert.ok(window.document.querySelector('.song-option'), 'The playlist should render available songs');
+get('musicToggle').click();
+assert.equal(get('bgm').paused, true, 'Music toggle should pause playback');
+get('musicToggle').click();
+assert.equal(get('bgm').paused, false, 'Music toggle should resume playback');
+
+const compliment = window.document.querySelector('.compliment-card');
+assert.ok(compliment, 'Compliment cards should be created');
+compliment.click();
+assert.equal(compliment.getAttribute('aria-pressed'), 'true', 'Compliment cards should respond to taps');
+
+get('balloon').click();
+await wait(360);
+assert.equal(get('balloonReveal').hidden, false, 'The letter should reveal after tapping it');
+
+const noteButton = window.document.querySelector('.envelope-button');
+assert.ok(noteButton, 'Personal note envelopes should be created');
+noteButton.click();
+assert.notEqual(get('noteReveal').textContent, 'There’s no rush. Read these whenever you like.', 'Opening an envelope should reveal its note');
+
+const galleryButton = window.document.querySelector('.gallery-button');
+assert.ok(galleryButton, 'Gallery buttons should be created');
+galleryButton.click();
+assert.equal(get('lightbox').hidden, false, 'Gallery taps should open the image preview');
+get('closeLightbox').click();
+assert.equal(get('lightbox').hidden, true, 'The image preview should close');
+
+get('measure').click();
+await wait(0);
+assert.match(get('meterCopy').textContent, /yes, a maybe, or a no/i, 'The reassurance control should update its message');
+
+get('goToProposal').click();
+assert.equal(get('currentPage').textContent, '10', 'Proposal shortcut should reach the final question');
+
+get('proposalYes').click();
+assert.match(get('proposalResponse').textContent, /plan something nice/i, 'Yes should display its own response');
+get('proposalMaybe').click();
+assert.match(get('proposalResponse').textContent, /take all the time/i, 'Maybe should display its own response');
+get('proposalNo').click();
+assert.match(get('proposalResponse').textContent, /respect how you feel/i, 'No should display its own response');
+
+get('lastNote').click();
+await wait(0);
+get('replay').click();
+assert.equal(get('currentPage').textContent, '01', 'Replay should return to the opening page');
+
+assert.deepEqual(errors, [], 'Unexpected browser runtime errors: ' + errors.join('; '));
+window.happyDOM.abort();
+window.close();
+
+console.log('Browser smoke test passed: navigation, soundtrack, music controls, cards, letter reveal, notes, gallery, reassurance and all proposal answers.');
