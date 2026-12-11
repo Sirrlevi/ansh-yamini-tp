@@ -3,7 +3,7 @@
   --ym-drag-x: 0px;
   --ym-drag-y: 0px;
   position: fixed;
-  z-index: 1250;
+  z-index: 20;
   right: max(12px, env(safe-area-inset-right));
   bottom: calc(88px + env(safe-area-inset-bottom));
   width: clamp(112px, 15vw, 158px);
@@ -191,7 +191,7 @@
   position:fixed;
   right:14px;
   bottom:calc(84px + env(safe-area-inset-bottom));
-  z-index:1250;
+  z-index:20;
   display:grid;
   width:49px;
   height:49px;
