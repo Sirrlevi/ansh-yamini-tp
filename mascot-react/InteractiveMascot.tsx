@@ -8,6 +8,7 @@ import {
   useSpring,
 } from 'framer-motion';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { gsap } from 'gsap';
 
 export type MascotMood =
   | 'idle' | 'happy' | 'love' | 'curious' | 'sleepy'
@@ -82,15 +83,18 @@ export function InteractiveMascot({
   onMoodChange,
 }: InteractiveMascotProps) {
   const reducedMotion = useReducedMotion();
+  const isReducedMotion = reducedMotion ?? false;
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, '') || 'ym';
   const bodyGradientId = id + '-body-shade';
   const mascotRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
   const lastPointerRef = useRef({ x: 0, y: 0, time: 0 });
   const lastReactionRef = useRef(0);
   const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const speechTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const blinkTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wanderingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const trackingResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [visible, setVisible] = useState(initiallyVisible);
   const [hasAppeared, setHasAppeared] = useState(initiallyVisible);
@@ -177,6 +181,7 @@ export function InteractiveMascot({
     setMachineState('INTERACTIVE');
     setMood('wave', 'hi, i am right here ♡');
     lastReactionRef.current = Date.now();
+    timersRef.current.push(setTimeout(() => setMachineState('IDLE'), 1900));
   }, [setMood]);
 
   const hide = useCallback(() => {
@@ -248,6 +253,7 @@ export function InteractiveMascot({
       const speed = Math.hypot(event.clientX - previous.x, event.clientY - previous.y) / elapsed;
       lastPointerRef.current = { x: event.clientX, y: event.clientY, time: now };
 
+      clearTimer(trackingResetTimerRef.current);
       if (distance < 205) {
         setMachineState('CURIOUS');
         setMoodState('curious');
@@ -256,6 +262,9 @@ export function InteractiveMascot({
           current === 'INTERACTIVE' || current === 'WANDERING' ? current : 'TRACKING',
         );
         if (mood === 'curious') setMoodState('idle');
+        trackingResetTimerRef.current = setTimeout(() => {
+          setMachineState((current) => current === 'TRACKING' ? 'IDLE' : current);
+        }, 1900);
       }
 
       if (speed > 1.15) {
@@ -272,6 +281,7 @@ export function InteractiveMascot({
       rawPupilY.set(0);
       rawHeadTilt.set(0);
       rawPointAngle.set(0);
+      clearTimer(trackingResetTimerRef.current);
       setEyesWide(false);
       setMachineState((current) =>
         current === 'TRACKING' || current === 'CURIOUS' ? 'IDLE' : current,
@@ -284,8 +294,21 @@ export function InteractiveMascot({
     return () => {
       window.removeEventListener('pointermove', onPointerMove);
       document.documentElement.removeEventListener('pointerleave', onPointerLeave);
+      clearTimer(trackingResetTimerRef.current);
     };
-  }, [mood, rawHeadTilt, rawPointAngle, rawPupilX, rawPupilY, visible]);
+  }, [clearTimer, mood, rawHeadTilt, rawPointAngle, rawPupilX, rawPupilY, visible]);
+
+  // GSAP handles the tiny SVG ear twitches; Framer Motion owns the spring-driven face/body motion.
+  useEffect(() => {
+    if (!visible || isReducedMotion || !svgRef.current) return;
+    const context = gsap.context(() => {
+      const ears = gsap.timeline({ repeat: -1, yoyo: true, defaults: { ease: 'sine.inOut' } });
+      ears.to('.ym-ear-left', { rotate: -3, duration: 1.15, transformOrigin: '80% 88%' })
+        .to('.ym-ear-right', { rotate: 2, duration: 0.9, transformOrigin: '20% 88%' }, '<0.18');
+      gsap.to('.ym-ear-inner', { scale: 1.025, duration: 1.8, repeat: -1, yoyo: true, ease: 'sine.inOut', transformOrigin: 'center' });
+    }, svgRef);
+    return () => context.revert();
+  }, [isReducedMotion, visible]);
 
   // Random blinking uses irregular intervals instead of a repeating CSS loop.
   useEffect(() => {
@@ -361,7 +384,22 @@ export function InteractiveMascot({
       }
     };
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    const slides = document.getElementById('slides');
+    let lastSlideOffset = slides?.scrollLeft ?? 0;
+    const onSlidesScroll = () => {
+      if (!slides) return;
+      const nextOffset = slides.scrollLeft;
+      if (Math.abs(nextOffset - lastSlideOffset) < 8) return;
+      const direction = nextOffset > lastSlideOffset ? 'next' : 'previous';
+      lastSlideOffset = nextOffset;
+      setMachineState('INTERACTIVE');
+      setMood('wave', direction === 'next' ? 'one page at a time ♡' : 'looking back?');
+    };
+    slides?.addEventListener('scroll', onSlidesScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      slides?.removeEventListener('scroll', onSlidesScroll);
+    };
   }, [setMood, visible]);
 
   // React to meaningful controls elsewhere on the birthday page.
@@ -389,7 +427,7 @@ export function InteractiveMascot({
 
   // Occasional floaty emoji; reduced-motion settings disable decorative particles.
   useEffect(() => {
-    if (!visible || !emotes || reducedMotion) return;
+    if (!visible || !emotes || isReducedMotion) return;
     let cancelled = false;
     const schedule = () => {
       const timer = setTimeout(() => {
@@ -404,13 +442,14 @@ export function InteractiveMascot({
     };
     schedule();
     return () => { cancelled = true; };
-  }, [emotes, reducedMotion, visible]);
+  }, [emotes, isReducedMotion, visible]);
 
   useEffect(() => () => {
     timersRef.current.forEach(clearTimeout);
     clearTimer(speechTimerRef.current);
     clearTimer(blinkTimerRef.current);
     clearTimer(wanderingTimerRef.current);
+    clearTimer(trackingResetTimerRef.current);
   }, [clearTimer]);
 
   const handleTap = useCallback(() => {
@@ -444,7 +483,7 @@ export function InteractiveMascot({
       data-state={machineState}
       data-mood={mood}
       data-variant={variant}
-      drag={!reducedMotion}
+      drag={!isReducedMotion}
       dragMomentum={false}
       dragElastic={0.24}
       dragConstraints={{ left: -150, right: 12, top: -150, bottom: 12 }}
@@ -482,6 +521,7 @@ export function InteractiveMascot({
           onClick={handleTap}
         >
           <motion.svg
+            ref={svgRef}
             className="ym-mascot-svg"
             viewBox="0 0 220 230"
             xmlns="http://www.w3.org/2000/svg"
@@ -519,6 +559,7 @@ export function InteractiveMascot({
               transition={{ type: 'spring', stiffness: 170, damping: 16, mass: 0.55 }}
             >
               <motion.g
+                className="ym-ear-left ym-ear-inner"
                 id={id + '-ear-left'}
                 animate={{ rotate: [0, -3, 0] }}
                 transition={{ duration: 4.6, repeat: Infinity, ease: 'easeInOut' }}
@@ -528,6 +569,7 @@ export function InteractiveMascot({
                 <path d="M66 48c-8-5-8-14-2-18 6-4 13 0 15 8" fill="#f5b9c5" />
               </motion.g>
               <motion.g
+                className="ym-ear-right ym-ear-inner"
                 id={id + '-ear-right'}
                 animate={{ rotate: [0, 2, 0] }}
                 transition={{ duration: 5.1, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
