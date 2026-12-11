@@ -93,3 +93,8 @@ npm run preview
 The production build is written to \`dist/\`. \`netlify.toml\` is configured to run \`npm run build\` and publish that folder. The Vite config copies the original \`assets/\`, \`audio/\`, \`script.js\`, icons and stylesheet into the build so the existing gallery and music player continue to work.
 
 This is a React client component and can be imported into a Next.js app. The current birthday website itself has not been migrated to Next.js; Vite is used here to preserve the existing static site and its interactions.
+
+
+### Static-host fallback
+
+`mascot-fallback.js` and `mascot-fallback.css` provide a small native-SVG mascot only when the React mount has not appeared after 1.8 seconds. This prevents a blank mascot slot on hosts that serve the source HTML without running the Vite build. The fallback removes itself automatically if the React component mounts later.
