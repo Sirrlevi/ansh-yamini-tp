@@ -78,6 +78,15 @@ await page.getByLabel('Music').selectOption('none');
 await page.getByRole('tab', { name: 'Mascot' }).click();
 await page.getByLabel('Mascot', { exact: true }).selectOption('heart');
 await page.getByLabel('Side of the screen').selectOption('left');
+// live preview follows edits + mascot skin/placement apply (single mascot)
+await page.getByRole('button', { name: 'Preview' }).click();
+const f2 = page.frameLocator('iframe.preview-frame');
+await f2.locator('#yamini-mascot-root[data-variant="heart"][data-placement="left"]').waitFor({ state: 'attached', timeout: 12000 });
+ok('preview reflects mascot skin + placement after edit', true);
+ok('exactly one mascot in preview', (await f2.locator('#yamini-mascot-root').count()) === 1);
+const mbox = await f2.locator('#yamini-mascot-root > *').first().boundingBox();
+ok('left mascot is on the left half and visible', mbox && mbox.x < 200 && mbox.width > 40, JSON.stringify(mbox));
+await page.getByRole('button', { name: 'Edit' }).click();
 // publish
 await page.getByRole('button', { name: 'Publish', exact: true }).click();
 ok('publish dialog default 6h', await page.getByLabel('6 hours (default)').isChecked());

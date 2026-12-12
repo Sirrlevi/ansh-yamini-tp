@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs the migration + RLS tests against a throwaway local PostgreSQL (no Docker, no Supabase CLI).
-# In CI the same tests run against `supabase start` (see .github/workflows/ci.yml).
+# CI runs the same script against a throwaway Postgres service (see .github/workflows/ci.yml).
 # Usage: PGHOST=/tmp/pgsock PGPORT=54329 PGUSER=postgres scripts/test-db-offline.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."

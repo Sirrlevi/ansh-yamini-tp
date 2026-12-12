@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ProposalConfig } from '../../../supabase/functions/_shared/config.ts';
 
 /** Same-origin iframe running the real public renderer. Config is pushed via postMessage; nothing is published. */
@@ -19,15 +19,21 @@ export function PreviewFrame({ config, assetUrls, device = 'phone', reloadKey = 
     window.addEventListener('message', onMsg);
     return () => window.removeEventListener('message', onMsg);
   }, []);
-  useEffect(() => { ready.current = false; }, [reloadKey]);
+  // The public renderer builds the story once per page load, so a change is shown by remounting the iframe
+  // (debounced, and only when the content really changed). It restarts at the first slide, which is intended.
+  const [rev, setRev] = useState(0);
+  const signature = JSON.stringify([config, assetUrls]);
+  const first = useRef(true);
   useEffect(() => {
-    const t = window.setTimeout(send, 250);
+    if (first.current) { first.current = false; return; }
+    const t = window.setTimeout(() => setRev((n) => n + 1), 900);
     return () => window.clearTimeout(t);
-  }, [config, assetUrls]);
+  }, [signature]);
+  useEffect(() => { ready.current = false; }, [reloadKey, rev]);
 
   return (
     <iframe
-      key={reloadKey}
+      key={`${reloadKey}-${rev}`}
       ref={ref}
       className={`preview-frame preview-frame--${device}`}
       title="Proposal preview"
