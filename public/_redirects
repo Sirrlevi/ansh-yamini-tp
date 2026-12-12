@@ -1,0 +1,4 @@
+# Cloudflare Pages. First match wins. 200 = rewrite (the URL in the browser stays the same).
+# /demo is served from demo.html automatically (pretty URLs). Every other unknown path falls back to
+# index.html (Pages' built-in single-page-app behaviour, active because the project has no 404.html).
+/p/*       /p.html      200

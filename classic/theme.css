@@ -22,3 +22,35 @@ h1, h2, .intro h1, .intro-heart, .now-playing, .brand-dot { font-family: var(--f
 .gallery .gallery-button img { aspect-ratio: .72; }
 .gallery--stack .gallery-button img { aspect-ratio: 1.2; }
 .intro-credit { position: absolute; right: 0; bottom: max(14px, env(safe-area-inset-bottom)); left: 0; margin: 0 auto; text-align: center; }
+
+/* ------------------------------------------------------------------ */
+/* Mascot skins + placement (Phase 7). One mascot only: skins recolour  */
+/* the existing SVG via CSS, they never add a second bear. Nothing here */
+/* changes pointer-events, so the mascot can never block the controls.  */
+/* ------------------------------------------------------------------ */
+#yamini-mascot-root[data-placement="left"] .ym-mascot-fixed,
+#yamini-mascot-root[data-placement="left"] .ym-static-mascot {
+  right: auto;
+  left: max(12px, env(safe-area-inset-left));
+}
+#yamini-mascot-root[data-placement="left"] .ym-mascot-bubble,
+#yamini-mascot-root[data-placement="left"] .ym-static-mascot__bubble {
+  right: auto;
+  left: -4px;
+  transform-origin: 8% 100%;
+  border-radius: 16px 16px 16px 5px;
+}
+#yamini-mascot-root[data-placement="left"] .ym-mascot-bubble::after,
+#yamini-mascot-root[data-placement="left"] .ym-static-mascot__bubble::after {
+  right: auto;
+  left: 17px;
+}
+/* Body / ear / paw fills are the only elements painted #fffdfb in the SVG. */
+#yamini-mascot-root[data-variant="pink"] [fill="#fffdfb"] { fill: #fbcfdc; }
+#yamini-mascot-root[data-variant="teddy"] [fill="#fffdfb"] { fill: #c99a68; }
+#yamini-mascot-root[data-variant="heart"] [fill="#fffdfb"] { fill: #ffe6ec; }
+#yamini-mascot-root[data-variant="heart"] [stroke="#402626"] { stroke: #8e3a57; }
+#yamini-mascot-root[data-variant="minimal"] [fill="#fffdfb"] { fill: #ffffff; }
+#yamini-mascot-root[data-variant="minimal"] [stroke="#402626"] { stroke: #555; }
+#yamini-mascot-root[data-variant="minimal"] [class*="cheeks"] { display: none; }
+#yamini-mascot-root[data-variant="sweetheart"] [class*="cheeks"] ellipse { rx: 16px; fill: #f58aa5; }
