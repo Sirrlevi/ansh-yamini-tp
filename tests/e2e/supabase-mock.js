@@ -19,7 +19,7 @@ function q(table) {
     const rows = db[table]; const now = new Date().toISOString();
     const match = (r) => st.filters.every(([k, v]) => r[k] === v);
     let out;
-    if (st.op === 'insert') { const r = { owner_id: U.id, status: 'draft', published_at: null, expires_at: null, revoked_at: null, cleanup_status: 'none', created_at: now, updated_at: now, ...st.payload }; rows.push(r); out = [r]; }
+    if (st.op === 'insert') { const r = { owner_id: U.id, status: 'draft', published_at: null, expires_at: null, revoked_at: null, cleanup_status: 'none', created_at: now, updated_at: now, ...st.payload }; if (table === 'proposals' && !r.id) r.id = crypto.randomUUID(); rows.push(r); out = [r]; }
     else if (st.op === 'update') { out = rows.filter(match); out.forEach((r) => Object.assign(r, st.payload, { updated_at: new Date().toISOString() })); }
     else if (st.op === 'delete') { for (let i = rows.length - 1; i >= 0; i--) if (match(rows[i])) rows.splice(i, 1); out = []; }
     else { out = rows.filter(match); if (st.order) out = [...out].sort((a, c) => (a[st.order[0]] > c[st.order[0]] ? 1 : -1) * (st.order[1] ? 1 : -1)); }
