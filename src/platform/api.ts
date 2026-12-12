@@ -146,7 +146,7 @@ export async function duplicateProposal(source: ProposalRow): Promise<ProposalRo
 
 /* ---------------------------- publishing ---------------------------- */
 export async function publishProposal(proposalId: string, hours: number): Promise<{ url: string; expiresAt: string; durationHours: number }> {
-  return callFunction('publish', { proposalId, hours });
+  return callFunction('publish', { proposalId, durationHours: hours });
 }
 export async function revokeProposal(proposalId: string): Promise<void> {
   await callFunction('revoke', { proposalId });
