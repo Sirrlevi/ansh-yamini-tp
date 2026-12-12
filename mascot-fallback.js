@@ -12,6 +12,7 @@
   let launcher = null;
   let observer = null;
   let startTimer = 0;
+  let timer = 0; // was undeclared: threw a ReferenceError on every story scroll / pointer move
   let bubbleTimer = 0;
   let moodTimer = 0;
   let blinkTimer = 0;

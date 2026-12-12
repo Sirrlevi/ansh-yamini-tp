@@ -1,11 +1,18 @@
-import proposalNames from './names.json';
-
-(() => {
-  'use strict';
+/**
+ * Classic interactive proposal story (the first official template).
+ *
+ * The markup comes from classic/markup.ts. Everything user-specific arrives through `cfg`
+ * (a validated ProposalConfig) and `env`:
+ *   env.songs      [{ title, url }]  tracks offered in the music menu (empty = no music control)
+ *   env.mode       'demo' | 'public' | 'preview'
+ * One story is initialised per page load (p.html / demo.html), so there is no teardown path.
+ */
+export function initClassicStory(cfg, env = {}) {
+  const songs = Array.isArray(env.songs) ? env.songs : [];
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const reducedMotion = (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false) || Boolean(cfg.effects?.reduceMotion);
   const hearts = ['♡', '♥', '✦', '🌸', '🎀', '✨', '🩷'];
   const proposalBits = ['♡', '♥', '✦', '🌸', '✨', '🩷'];
   const pick = list => list[Math.floor(Math.random() * list.length)];
@@ -24,30 +31,19 @@ import proposalNames from './names.json';
   let activePage = 0;
   let scrollFrame = 0;
 
-  const cleanName = (value, fallback) =>
-    typeof value === 'string' && value.trim() ? value.trim() : fallback;
-  const proposalForName = cleanName(proposalNames.proposalFor, 'Priya');
-  const proposedByName = cleanName(proposalNames.proposedBy, 'Neeraj');
-  const creditsName = cleanName(proposalNames.credits, 'Neeraj');
+  const proposalForName = (cfg.names.nickname || cfg.names.recipient).trim();
 
+  // Names are already rendered into the markup (.selected-name / .proposed-by-name spans);
+  // this keeps the accessible labels and tab title in step with them.
   function applySelectedName(name) {
-    $$('.selected-name').forEach(item => { item.textContent = name; });
-    $$('.proposed-by-name').forEach(item => { item.textContent = proposedByName; });
-    $$('.credits-name').forEach(item => { item.textContent = creditsName; });
     $('#intro').setAttribute('aria-label', `A personal note for ${name}`);
     $('#slides').setAttribute('aria-label', `A little personal note for ${name}`);
-    const pageTitle = `A little question for ${name} ♡`;
-    document.title = pageTitle;
-    $('#pageTitle').textContent = pageTitle;
-    const description = `A personal note for ${name}. One honest question, with no pressure to answer a certain way.`;
-    $('#pageDescription').content = description;
-    $('#ogTitle').content = pageTitle;
-    $('#ogDescription').content = description;
-    $('#ogImageAlt').content = `A little note for ${name}`;
-    $('#twitterTitle').content = pageTitle;
-    $('#twitterDescription').content = description;
+    document.title = `A little question for ${name} ♡`;
   }
   applySelectedName(proposalForName);
+  document.body.dataset.transition = cfg.layout.transition;
+  document.body.dataset.mascot = cfg.mascot.variant;
+
 
   function burst(x, y, count = 18, symbols = hearts) {
     const total = reducedMotion ? Math.min(5, count) : count;
@@ -97,6 +93,14 @@ import proposalNames from './names.json';
     }
   }
 
+  // Section transitions (editor: Transitions). 'slide' is the native horizontal scroll; 'none' jumps.
+  const transitionFrames = {
+    fade: [{ opacity: 0 }, { opacity: 1 }],
+    scale: [{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'scale(1)' }],
+    soft: [{ opacity: 0, transform: 'translateY(16px)', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }]
+  };
+  let lastTransitionPage = -1;
+
   function updateNavigation(index) {
     activePage = Math.max(0, Math.min(pages.length - 1, index));
     $('#currentPage').textContent = String(activePage + 1).padStart(2, '0');
@@ -104,6 +108,14 @@ import proposalNames from './names.json';
     progressBar.style.width = `${((activePage + 1) / pages.length) * 100}%`;
     prevButton.disabled = activePage === 0;
     nextButton.disabled = activePage === pages.length - 1;
+    pages.forEach((page, pageIndex) => page.classList.toggle('is-current', pageIndex === activePage));
+    if (activePage !== lastTransitionPage) {
+      lastTransitionPage = activePage;
+      const frames = transitionFrames[cfg.layout.transition];
+      if (frames && !reducedMotion && typeof pages[activePage].animate === 'function') {
+        pages[activePage].animate(frames, { duration: 520, easing: 'ease-out' });
+      }
+    }
     $$('.page-dot', pageDots).forEach((dot, dotIndex) => {
       if (dotIndex === activePage) dot.setAttribute('aria-current', 'step');
       else dot.removeAttribute('aria-current');
@@ -124,7 +136,7 @@ import proposalNames from './names.json';
         track.scrollTo({
           left: targetLeft,
           top: 0,
-          behavior: reducedMotion ? 'auto' : 'smooth'
+          behavior: (reducedMotion || cfg.layout.transition !== 'slide') ? 'instant' : 'smooth'
         });
       } else {
         track.scrollLeft = targetLeft;
@@ -192,28 +204,18 @@ import proposalNames from './names.json';
   const nowPlaying = $('#nowPlaying');
   const songStatus = $('#songStatus');
   const musicToggle = $('#musicToggle');
-  const githubAudioApi = 'https://api.github.com/repos/Sirrlevi/ansh-yamini-tp/contents/audio?ref=main';
-  const audioExtensions = /\.(mp3|m4a|aac|ogg|wav|flac|opus|webm)$/i;
-  const localFallbackSongs = [
-    { title: 'High On You', url: 'audio/High-On-You.mp3' },
-    { title: 'Hypnotic', url: 'audio/hypnotic.mp3' }
-  ];
-  let availableSongs = localFallbackSongs.slice();
+  let availableSongs = songs.slice();
   let currentSong = null;
-  let playlistLoaded = false;
-  let playlistRequest = null;
-  music.volume = .45;
+  music.volume = Math.min(1, Math.max(0, cfg.music?.volume ?? .45));
   music.loop = true;
+  if (!songs.length) $('.music-control').hidden = true;
 
-  function trackTitle(filename) {
-    return filename.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase());
-  }
   function renderPlaylist(songs) {
     playlist.replaceChildren();
     if (!songs.length) {
       const empty = document.createElement('li');
       empty.className = 'song-empty';
-      empty.textContent = 'No audio files yet. Upload an MP3, M4A, OGG, or WAV file to the repo’s audio/ folder.';
+      empty.textContent = 'No song was added to this note.';
       playlist.appendChild(empty);
       return;
     }
@@ -260,45 +262,10 @@ import proposalNames from './names.json';
     }
     updatePlaybackControls();
   }
-  async function loadSongs(force = false) {
-    if (playlistLoaded && !force) return;
-    if (playlistRequest && !force) return playlistRequest;
-    playlist.replaceChildren();
-    const loading = document.createElement('li');
-    loading.className = 'song-empty';
-    loading.textContent = 'Finding songs in audio/…';
-    playlist.appendChild(loading);
-    songStatus.textContent = 'Checking the GitHub playlist…';
-    playlistRequest = (async () => {
-      try {
-        const response = await fetch(githubAudioApi, { headers: { Accept: 'application/vnd.github+json' } });
-        if (!response.ok) throw new Error(`GitHub returned ${response.status}`);
-        const files = await response.json();
-        availableSongs = files
-          .filter(file => file.type === 'file' && audioExtensions.test(file.name))
-          .map(file => ({ title: trackTitle(file.name), url: file.download_url }))
-          .filter(song => Boolean(song.url))
-          .sort((a, b) => a.title.localeCompare(b.title));
-        playlistLoaded = true;
-        renderPlaylist(availableSongs);
-        songStatus.textContent = currentSong
-          ? `${music.paused ? 'Selected' : 'Now playing'}: ${currentSong.title}`
-          : availableSongs.length
-            ? 'Tap any song to play it. Add more tracks to audio/ on GitHub.'
-            : 'No songs uploaded yet. Add audio files to the repo’s audio/ folder.';
-      } catch (_) {
-        // Local fallbacks keep repository tracks usable when GitHub is temporarily unavailable.
-        availableSongs = localFallbackSongs.slice();
-        playlistLoaded = false;
-        renderPlaylist(availableSongs);
-        songStatus.textContent = currentSong && !music.paused
-          ? `Now playing: ${currentSong.title}`
-          : 'Could not refresh GitHub just now; showing the current local tracks.';
-      } finally {
-        playlistRequest = null;
-      }
-    })();
-    return playlistRequest;
+  function loadSongs() {
+    availableSongs = songs.slice();
+    renderPlaylist(availableSongs);
+    if (!currentSong) songStatus.textContent = availableSongs.length ? 'Tap any song to play it.' : 'No song was added to this note.';
   }
   loadSongs();
   function openSongMenu() {
@@ -312,7 +279,7 @@ import proposalNames from './names.json';
   }
   musicButton.addEventListener('click', () => songMenu.hidden ? openSongMenu() : closeSongMenu());
   $('#closeSongMenu').addEventListener('click', closeSongMenu);
-  $('#refreshSongs').addEventListener('click', () => loadSongs(true));
+  $('#refreshSongs')?.addEventListener('click', () => loadSongs());
   musicToggle.addEventListener('click', async () => {
     if (!currentSong) return;
     if (music.paused) {
@@ -327,24 +294,13 @@ import proposalNames from './names.json';
   music.addEventListener('play', updatePlaybackControls);
   music.addEventListener('pause', updatePlaybackControls);
   music.addEventListener('error', () => {
-    if (currentSong) songStatus.textContent = `Could not play ${currentSong.title}. Check that the audio file is uploaded correctly.`;
+    if (currentSong) songStatus.textContent = `Could not play ${currentSong.title}. This track may no longer be available.`;
   });
   document.addEventListener('click', event => {
     if (!event.target.closest('.music-control')) closeSongMenu();
   });
 
   // Flip-to-reveal compliment cards.
-  const compliments = [
-    { icon: '✧', title: 'The smile', text: 'It has a way of making an ordinary moment better.' },
-    { icon: '♡', title: 'Your vibe', text: 'There is something about the way you are that stands out.' },
-    { icon: '✦', title: 'Talking to you', text: 'I keep wanting the conversation to last a little longer.' }
-  ];
-  $('#cards').innerHTML = compliments.map((item, index) => `
-    <button class="compliment-card" type="button" aria-pressed="false" aria-label="Reveal compliment ${index + 1}">
-      <span class="compliment-icon" aria-hidden="true">${item.icon}</span>
-      <span class="compliment-title">${item.title}</span>
-      <span class="compliment-copy">${item.text}</span>
-    </button>`).join('');
   $$('.compliment-card').forEach(card => card.addEventListener('click', event => {
     const opening = card.getAttribute('aria-pressed') !== 'true';
     card.setAttribute('aria-pressed', String(opening));
@@ -356,7 +312,7 @@ import proposalNames from './names.json';
   }));
 
   // Open the little letter.
-  $('#balloon').addEventListener('click', event => {
+  $('#balloon')?.addEventListener('click', event => {
     const balloon = event.currentTarget;
     if (balloon.disabled) return;
     balloon.disabled = true;
@@ -422,6 +378,7 @@ import proposalNames from './names.json';
   // Scratch card; works with mouse, touch, and stylus.
   (() => {
     const canvas = $('#scratchCanvas');
+    if (!canvas) return;
     const context = canvas.getContext('2d', { willReadFrequently: true });
     if (!context) {
       canvas.hidden = true;
@@ -484,18 +441,6 @@ import proposalNames from './names.json';
   })();
 
   // Small cat sticker gallery with keyboard-friendly modal preview.
-  const galleryItems = [
-    { file: 'hearts', label: 'Two cats with tiny hearts' },
-    { file: 'split', label: 'A sweet little cat illustration' },
-    { file: 'bows', label: 'Two dressed-up cats with a bow' },
-    { file: 'maroon', label: 'A cute cat sticker' },
-    { file: 'bats', label: 'Two little bat-costume cats' }
-  ];
-  $('#gallery').innerHTML = galleryItems.map((item, index) => `
-    <button class="gallery-button" type="button" aria-label="View sticker ${index + 1}: ${item.label}">
-      <img src="assets/${item.file}.jpg" alt="${item.label}" loading="lazy">
-      <span>little lovely thing</span>
-    </button>`).join('');
   const lightbox = $('#lightbox');
   const lightboxImage = $('#lightboxImage');
   function closeLightbox() {
@@ -503,8 +448,8 @@ import proposalNames from './names.json';
     lightboxImage.src = '';
   }
   $$('.gallery-button').forEach((button, index) => button.addEventListener('click', () => {
-    lightboxImage.src = `assets/${galleryItems[index].file}.jpg`;
-    lightboxImage.alt = galleryItems[index].label;
+    lightboxImage.src = button.dataset.full || '';
+    lightboxImage.alt = button.dataset.label || '';
     lightbox.hidden = false;
     $('#closeLightbox').focus();
   }));
@@ -512,12 +457,7 @@ import proposalNames from './names.json';
   lightbox.addEventListener('click', event => { if (event.target === lightbox) closeLightbox(); });
 
   // Open an envelope to reveal a little note.
-  const notes = [
-    'I like how easy it is to smile when I am talking to you.',
-    'I keep finding little reasons to want to know you better.',
-    'I would like to make a memory with you, one simple date at a time.'
-  ];
-  $('#notes').innerHTML = notes.map((_, index) => `<button class="envelope-button" type="button" aria-label="Open personal note ${index + 1}" aria-pressed="false">✉</button>`).join('');
+  const notes = cfg.content.notes.notes;
   $$('.envelope-button').forEach((button, index) => button.addEventListener('click', () => {
     $$('.envelope-button').forEach(item => item.setAttribute('aria-pressed', 'false'));
     button.setAttribute('aria-pressed', 'true');
@@ -528,7 +468,7 @@ import proposalNames from './names.json';
   }));
 
   // Reassurance meter: the answer is hers, and there is genuinely no pressure.
-  $('#measure').addEventListener('click', event => {
+  $('#measure')?.addEventListener('click', event => {
     const button = event.currentTarget;
     if (button.disabled) return;
     button.disabled = true;
@@ -551,7 +491,7 @@ import proposalNames from './names.json';
     requestAnimationFrame(tick);
   });
 
-  $('#goToProposal').addEventListener('click', () => goToPage(pages.findIndex(page => page.classList.contains('slide-finale'))));
+  $('#goToProposal')?.addEventListener('click', () => goToPage(pages.findIndex(page => page.classList.contains('slide-finale'))));
 
   // Give each answer the same respect. No guilt, pressure, or forced follow-up.
   const proposalResponse = $('#proposalResponse');
@@ -563,13 +503,13 @@ import proposalNames from './names.json';
     chime();
   }
   $('#proposalYes').addEventListener('click', () => {
-    answerProposal('You just made me smile. Let’s plan something nice together — no rush, just something we can both look forward to. ♡', ['♡', '♥', '🩷', '✨']);
+    answerProposal(cfg.content.finale.yesReply, cfg.effects.confetti ? ['🎉', '🎊', '♡', '💖', '✨'] : ['♡', '♥', '🩷', '✨']);
   });
   $('#proposalMaybe').addEventListener('click', () => {
-    answerProposal('That’s completely okay. Take all the time you need. You don’t owe me an answer right now. ♡', ['♡', '✦']);
+    answerProposal(cfg.content.finale.maybeReply, ['♡', '✦']);
   });
   $('#proposalNo').addEventListener('click', () => {
-    answerProposal('Thank you for being honest with me. I respect how you feel, and I won’t make it awkward. ♡', ['♡']);
+    answerProposal(cfg.content.finale.noReply, ['♡']);
   });
 
   // Continue to the final reassurance page, or replay the note from the beginning.
@@ -580,4 +520,27 @@ import proposalNames from './names.json';
     setTimeout(() => goToPage(pages.length - 1), reducedMotion ? 50 : 360);
   });
   $('#replay').addEventListener('click', () => goToPage(0));
-})();
+
+  // Optional ambient effects (editor: Backgrounds & effects). Never run under reduced motion.
+  if (!reducedMotion && (cfg.effects.hearts || cfg.effects.floating) && typeof Element.prototype.animate === 'function') {
+    const layer = document.createElement('div');
+    layer.className = 'ambient-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(layer);
+    const symbols = [...(cfg.effects.hearts ? ['♡', '♥', '🩷'] : []), ...(cfg.effects.floating ? ['✦', '✧', '🌸', '🎀'] : [])];
+    window.setInterval(() => {
+      if (document.hidden || layer.childElementCount > 14) return;
+      const bit = document.createElement('span');
+      bit.textContent = pick(symbols);
+      bit.style.left = `${rand(2, 96)}%`;
+      bit.style.fontSize = `${rand(13, 26)}px`;
+      layer.appendChild(bit);
+      const run = bit.animate([
+        { transform: 'translateY(0) rotate(0)', opacity: 0 },
+        { opacity: .7, offset: .15 },
+        { transform: `translateY(-${Math.round(innerHeight * .85)}px) rotate(${rand(-30, 30)}deg)`, opacity: 0 }
+      ], { duration: rand(6500, 10500), easing: 'ease-in' });
+      run.onfinish = () => bit.remove();
+    }, 1300);
+  }
+}
