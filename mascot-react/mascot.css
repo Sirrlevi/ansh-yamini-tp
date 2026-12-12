@@ -302,7 +302,7 @@
 .ym-mascot-fixed[data-variant="pink"] .ym-mascot-svg{filter:hue-rotate(326deg) saturate(1.28) drop-shadow(0 8px 8px rgba(74,39,49,.08))}
 .ym-mascot-fixed[data-variant="heart"] .ym-mascot-svg{filter:hue-rotate(318deg) saturate(1.18)}
 .ym-mascot-fixed[data-variant="teddy"] .ym-mascot-svg{filter:sepia(.22) saturate(.9) contrast(1.02)}
-.ym-mascot-fixed[data-variant="minimal"] .ym-mascot-svg{filter:grayscale(.72) saturate(.55);drop-shadow:none}
+.ym-mascot-fixed[data-variant="minimal"] .ym-mascot-svg{filter:grayscale(.72) saturate(.55)}
 .ym-mascot-fixed[data-variant="heart"] .ym-mascot-inner::before,
 .ym-mascot-fixed[data-variant="pink"] .ym-mascot-inner::before,
 .ym-mascot-fixed[data-variant="teddy"] .ym-mascot-inner::before{
