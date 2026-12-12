@@ -91,10 +91,10 @@ select pg_temp.check_that('alice cannot set status/expiry herself',
   pg_temp.sqlstate_of($q$update public.proposals set status = 'published'$q$) = '42501'
   and pg_temp.sqlstate_of($q$update public.proposals set expires_at = now() + interval '30 days'$q$) = '42501'
   and pg_temp.sqlstate_of($q$update public.proposals set share_token_hash = repeat('a', 64)$q$) = '42501');
-update public.proposals set title = 'Alice renamed' where id = 'a0000000-0000-0000-0000-000000000001';
+update public.proposals set title = 'Alice renamed' where id = pg_temp.proposal_id('alice');
 select pg_temp.check_that('alice can UPDATE title of her own draft', (select title from public.proposals) = 'Alice renamed');
 select pg_temp.check_that('alice cannot call publish_proposal directly',
-  pg_temp.sqlstate_of($q$select public.publish_proposal('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','a0000000-0000-0000-0000-000000000001',repeat('a',64),6,'{}')$q$) = '42501');
+  pg_temp.sqlstate_of($q$select public.publish_proposal('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',pg_temp.proposal_id('alice'),repeat('a',64),6,'{}')$q$) = '42501');
 select pg_temp.check_that('alice cannot call lookup_publication / mark_expired / rate limit',
   pg_temp.sqlstate_of($q$select * from public.lookup_publication(repeat('a',64))$q$) = '42501'
   and pg_temp.sqlstate_of('select public.mark_expired()') = '42501'
@@ -102,12 +102,12 @@ select pg_temp.check_that('alice cannot call lookup_publication / mark_expired /
 
 select pg_temp.act_as('authenticated', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb');
 select pg_temp.check_that('bob SELECT sees none of alice''s proposals', (select count(*) from public.proposals) = 0);
-select pg_temp.check_that('bob SELECT by guessed id returns nothing', (select count(*) from public.proposals where id = 'a0000000-0000-0000-0000-000000000001') = 0);
-update public.proposals set title = 'hacked' where id = 'a0000000-0000-0000-0000-000000000001';
-delete from public.proposals where id = 'a0000000-0000-0000-0000-000000000001';
+select pg_temp.check_that('bob SELECT by guessed id returns nothing', (select count(*) from public.proposals where id = pg_temp.proposal_id('alice')) = 0);
+update public.proposals set title = 'hacked' where id = pg_temp.proposal_id('alice');
+delete from public.proposals where id = pg_temp.proposal_id('alice');
 select pg_temp.act_as('postgres');
 select pg_temp.check_that('bob UPDATE/DELETE of alice''s proposal changed nothing',
-  (select title from public.proposals where id = 'a0000000-0000-0000-0000-000000000001') = 'Alice renamed');
+  (select title from public.proposals where id = pg_temp.proposal_id('alice')) = 'Alice renamed');
 select pg_temp.act_as('authenticated', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb');
 select pg_temp.make_proposal('bob', 'Bob draft', '{}'::jsonb);
 select pg_temp.check_that('bob sees exactly his own proposal', (select count(*) from public.proposals) = 1);
@@ -140,7 +140,7 @@ select pg_temp.make_asset('alice_asset', 'alice', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaa
 select pg_temp.act_as('authenticated', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
 select pg_temp.check_that('alice sees her asset', (select count(*) from public.proposal_assets) = 1);
 select pg_temp.check_that('authenticated users cannot INSERT assets directly (server-validated only)',
-  pg_temp.sqlstate_of($q$insert into public.proposal_assets (proposal_id, owner_id, storage_path, asset_type, mime_type, size_bytes) values ('a0000000-0000-0000-0000-000000000001','aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','x','image','image/png',1)$q$) = '42501');
+  pg_temp.sqlstate_of($q$insert into public.proposal_assets (proposal_id, owner_id, storage_path, asset_type, mime_type, size_bytes) values (pg_temp.proposal_id('alice'),'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','x','image','image/png',1)$q$) = '42501');
 select pg_temp.check_that('storage path column is not exposed to clients', pg_temp.sqlstate_of('select storage_path from public.proposal_assets') = '42501');
 select pg_temp.act_as('authenticated', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb');
 select pg_temp.check_that('bob cannot see alice''s asset', (select count(*) from public.proposal_assets) = 0);
@@ -168,10 +168,10 @@ select pg_temp.check_that('bob''s DELETE on storage.objects removed nothing', (s
 -- ---------------------------------------------------------------- publishing lifecycle (service role only)
 select pg_temp.act_as('service_role');
 select pg_temp.check_that('invalid duration is rejected (max 24h)',
-  pg_temp.sqlstate_of($q$select public.publish_proposal('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','a0000000-0000-0000-0000-000000000001',repeat('a',64),48,'{}')$q$) = '22023');
+  pg_temp.sqlstate_of($q$select public.publish_proposal('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',pg_temp.proposal_id('alice'),repeat('a',64),48,'{}')$q$) = '22023');
 select pg_temp.check_that('bob cannot publish alice''s proposal',
-  pg_temp.sqlstate_of($q$select public.publish_proposal('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','a0000000-0000-0000-0000-000000000001',repeat('b',64),6,'{}')$q$) = 'P0002');
-select public.publish_proposal('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'a0000000-0000-0000-0000-000000000001', repeat('a', 64), 6, '{"hello":"world"}');
+  pg_temp.sqlstate_of($q$select public.publish_proposal('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',pg_temp.proposal_id('alice'),repeat('b',64),6,'{}')$q$) = 'P0002');
+select public.publish_proposal('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', pg_temp.proposal_id('alice'), repeat('a', 64), 6, '{"hello":"world"}');
 select pg_temp.check_that('live link resolves to its snapshot', (select state from public.lookup_publication(repeat('a', 64))) = 'live'
   and (select snapshot ->> 'hello' from public.lookup_publication(repeat('a', 64))) = 'world');
 select pg_temp.check_that('expiry is ~6h from the database clock',
@@ -179,23 +179,23 @@ select pg_temp.check_that('expiry is ~6h from the database clock',
 select pg_temp.check_that('unknown token => missing', (select state from public.lookup_publication(repeat('f', 64))) = 'missing');
 
 select pg_temp.act_as('postgres');
-update public.proposals set expires_at = now() - interval '1 second' where id = 'a0000000-0000-0000-0000-000000000001';
+update public.proposals set expires_at = now() - interval '1 second' where id = pg_temp.proposal_id('alice');
 select pg_temp.act_as('service_role');
 select pg_temp.check_that('expired link is denied immediately (before any cleanup job ran)',
   (select state from public.lookup_publication(repeat('a', 64))) = 'expired' and (select snapshot from public.lookup_publication(repeat('a', 64))) is null);
 select pg_temp.check_that('mark_expired flips exactly one published+expired proposal', public.mark_expired() = 1);
-select pg_temp.check_that('...and schedules its cleanup', (select cleanup_status from public.proposals where id = 'a0000000-0000-0000-0000-000000000001') = 'pending'
-  and (select status from public.proposals where id = 'a0000000-0000-0000-0000-000000000001') = 'expired');
+select pg_temp.check_that('...and schedules its cleanup', (select cleanup_status from public.proposals where id = pg_temp.proposal_id('alice')) = 'pending'
+  and (select status from public.proposals where id = pg_temp.proposal_id('alice')) = 'expired');
 
-select public.publish_proposal('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'a0000000-0000-0000-0000-000000000001', repeat('c', 64), 1, '{"n":2}');
+select public.publish_proposal('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', pg_temp.proposal_id('alice'), repeat('c', 64), 1, '{"n":2}');
 select pg_temp.check_that('re-publish rotates the token: old link dead, new link live',
   (select state from public.lookup_publication(repeat('a', 64))) = 'missing' and (select state from public.lookup_publication(repeat('c', 64))) = 'live');
-select public.revoke_publication('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'a0000000-0000-0000-0000-000000000001');
+select public.revoke_publication('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', pg_temp.proposal_id('alice'));
 select pg_temp.check_that('revoked link is denied and cleanup is pending',
   (select state from public.lookup_publication(repeat('c', 64))) = 'revoked'
-  and (select cleanup_status from public.proposals where id = 'a0000000-0000-0000-0000-000000000001') = 'pending');
+  and (select cleanup_status from public.proposals where id = pg_temp.proposal_id('alice')) = 'pending');
 select pg_temp.check_that('bob cannot revoke alice''s link',
-  pg_temp.sqlstate_of($q$select public.revoke_publication('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','a0000000-0000-0000-0000-000000000001')$q$) = 'P0002');
+  pg_temp.sqlstate_of($q$select public.revoke_publication('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',pg_temp.proposal_id('alice'))$q$) = 'P0002');
 
 -- ---------------------------------------------------------------- rate limiting, cleanup helpers
 select pg_temp.check_that('rate limiter allows N then blocks',
@@ -206,12 +206,12 @@ select pg_temp.act_as('postgres');
 update storage.objects set created_at = now() - interval '3 hours' where name like '%/f.jpg';
 select pg_temp.act_as('service_role');
 select pg_temp.check_that('orphan sweep queues unregistered old uploads', public.queue_orphan_uploads() >= 1);
-select pg_temp.check_that('proposal_usage totals assets', (select asset_count from public.proposal_usage('a0000000-0000-0000-0000-000000000001')) = 1
-  and (select total_bytes from public.proposal_usage('a0000000-0000-0000-0000-000000000001')) = 1000);
+select pg_temp.check_that('proposal_usage totals assets', (select asset_count from public.proposal_usage(pg_temp.proposal_id('alice'))) = 1
+  and (select total_bytes from public.proposal_usage(pg_temp.proposal_id('alice'))) = 1000);
 
 -- ---------------------------------------------------------------- deletes cascade and queue file removal
 select pg_temp.act_as('authenticated', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
-delete from public.proposals where id = 'a0000000-0000-0000-0000-000000000001';
+delete from public.proposals where id = pg_temp.proposal_id('alice');
 select pg_temp.act_as('service_role');
 select pg_temp.check_that('deleting a proposal cascades to assets and queues the files for removal',
   (select count(*) from public.proposal_assets) = 0
