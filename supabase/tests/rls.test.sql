@@ -5,6 +5,8 @@ set client_min_messages = notice;
 
 create temp table t_results (name text, ok boolean);
 grant all on t_results to public;
+create temp table t_ids (name text primary key, id uuid not null);
+grant all on t_ids to public;
 
 create function pg_temp.act_as(who text, uid uuid default null) returns void language plpgsql as $$
 begin
@@ -33,6 +35,37 @@ exception when others then
   return sqlstate;
 end $function$;
 
+create function pg_temp.make_proposal(p_key text, p_title text, p_config jsonb) returns uuid
+language plpgsql as $function$
+declare v_id uuid;
+begin
+  insert into public.proposals (title, template_key, draft_config)
+  values (p_title, 'classic-interactive', p_config)
+  returning id into v_id;
+  insert into pg_temp.t_ids(name, id) values (p_key, v_id);
+  return v_id;
+end;
+$function$;
+
+create function pg_temp.proposal_id(p_key text) returns uuid
+language sql as $function$
+  select id from pg_temp.t_ids where name = p_key
+$function$;
+
+create function pg_temp.make_asset(p_key text, p_proposal_key text, p_owner uuid, p_filename text) returns uuid
+language plpgsql as $function$
+declare v_id uuid;
+begin
+  insert into public.proposal_assets (proposal_id, owner_id, storage_path, asset_type, mime_type, size_bytes)
+  values (pg_temp.proposal_id(p_proposal_key), p_owner,
+          p_owner::text || '/' || pg_temp.proposal_id(p_proposal_key)::text || '/' || p_filename,
+          'image', 'image/jpeg', 1000)
+  returning id into v_id;
+  insert into pg_temp.t_ids(name, id) values (p_key, v_id);
+  return v_id;
+end;
+$function$;
+
 -- The production hardening migration revokes PUBLIC's default function EXECUTE grant.
 -- These temporary assertion helpers are intentionally callable after SET ROLE in this test.
 grant execute on all functions in schema pg_temp to public;
@@ -46,9 +79,9 @@ select pg_temp.check_that('signup trigger creates a profile per user', (select c
 
 -- ---------------------------------------------------------------- proposals: owner isolation
 select pg_temp.act_as('authenticated', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
-insert into public.proposals (id, title, draft_config) values ('a0000000-0000-0000-0000-000000000001', 'Alice draft', '{"v":1}');
+select pg_temp.make_proposal('alice', 'Alice draft', '{"v":1}'::jsonb);
 select pg_temp.check_that('alice can INSERT her own proposal (owner_id defaults to auth.uid())',
-  (select owner_id from public.proposals where id = 'a0000000-0000-0000-0000-000000000001') = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
+  (select owner_id from public.proposals where id = pg_temp.proposal_id('alice')) = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
 select pg_temp.check_that('alice SELECT sees exactly her proposal', (select count(*) from public.proposals) = 1);
 select pg_temp.check_that('alice cannot INSERT a proposal owned by bob (column not grantable)',
   pg_temp.sqlstate_of($q$insert into public.proposals (owner_id, draft_config) values ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', '{}')$q$) = '42501');
@@ -76,7 +109,7 @@ select pg_temp.act_as('postgres');
 select pg_temp.check_that('bob UPDATE/DELETE of alice''s proposal changed nothing',
   (select title from public.proposals where id = 'a0000000-0000-0000-0000-000000000001') = 'Alice renamed');
 select pg_temp.act_as('authenticated', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb');
-insert into public.proposals (id, title, draft_config) values ('b0000000-0000-0000-0000-000000000001', 'Bob draft', '{}');
+select pg_temp.make_proposal('bob', 'Bob draft', '{}'::jsonb);
 select pg_temp.check_that('bob sees exactly his own proposal', (select count(*) from public.proposals) = 1);
 select pg_temp.check_that('bob cannot hand his proposal to alice (UPDATE owner_id)',
   pg_temp.sqlstate_of($q$update public.proposals set owner_id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'$q$) = '42501');
@@ -103,9 +136,7 @@ select pg_temp.check_that('profile UPDATE only affects the caller',
 
 -- ---------------------------------------------------------------- assets + storage
 select pg_temp.act_as('service_role');
-insert into public.proposal_assets (id, proposal_id, owner_id, storage_path, asset_type, mime_type, size_bytes) values
-  ('c0000000-0000-0000-0000-00000000000a', 'a0000000-0000-0000-0000-000000000001', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
-   'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/a0000000-0000-0000-0000-000000000001/c0000000-0000-0000-0000-00000000000a.jpg', 'image', 'image/jpeg', 1000);
+select pg_temp.make_asset('alice_asset', 'alice', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'asset.jpg');
 select pg_temp.act_as('authenticated', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
 select pg_temp.check_that('alice sees her asset', (select count(*) from public.proposal_assets) = 1);
 select pg_temp.check_that('authenticated users cannot INSERT assets directly (server-validated only)',
@@ -113,13 +144,13 @@ select pg_temp.check_that('authenticated users cannot INSERT assets directly (se
 select pg_temp.check_that('storage path column is not exposed to clients', pg_temp.sqlstate_of('select storage_path from public.proposal_assets') = '42501');
 select pg_temp.act_as('authenticated', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb');
 select pg_temp.check_that('bob cannot see alice''s asset', (select count(*) from public.proposal_assets) = 0);
-delete from public.proposal_assets where id = 'c0000000-0000-0000-0000-00000000000a';
+delete from public.proposal_assets where id = pg_temp.proposal_id('alice_asset');
 select pg_temp.act_as('postgres');
 select pg_temp.check_that('bob cannot DELETE alice''s asset', (select count(*) from public.proposal_assets) = 1);
 
 -- storage.objects policies (private bucket, owner folder only)
 select pg_temp.act_as('authenticated', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
-insert into storage.objects (bucket_id, name) values ('proposal-media', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/a0000000-0000-0000-0000-000000000001/f.jpg');
+insert into storage.objects (bucket_id, name) values ('proposal-media', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/' || pg_temp.proposal_id('alice')::text || '/f.jpg');
 select pg_temp.check_that('alice can upload into her own folder', true);
 select pg_temp.check_that('alice cannot upload into bob''s folder',
   pg_temp.sqlstate_of($q$insert into storage.objects (bucket_id, name) values ('proposal-media', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb/x/f.jpg')$q$) = '42501');
@@ -184,18 +215,18 @@ delete from public.proposals where id = 'a0000000-0000-0000-0000-000000000001';
 select pg_temp.act_as('service_role');
 select pg_temp.check_that('deleting a proposal cascades to assets and queues the files for removal',
   (select count(*) from public.proposal_assets) = 0
-  and exists (select 1 from public.storage_delete_queue where path like '%c0000000-0000-0000-0000-00000000000a.jpg'));
+  and exists (select 1 from public.storage_delete_queue where path like '%/asset.jpg'));
 
 -- ---------------------------------------------------------------- creation limits
 select pg_temp.act_as('authenticated', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb');
 do $$ begin
-  for i in 1..19 loop insert into public.proposals (draft_config) values ('{}'); end loop;
+  for i in 1..19 loop insert into public.proposals (template_key, draft_config) values ('classic-interactive', '{}'); end loop;
 end $$;
 select pg_temp.check_that('21st proposal within an hour is refused (abuse guard)',
-  pg_temp.sqlstate_of($q$insert into public.proposals (draft_config) values ('{}')$q$) = 'P0001');
+  pg_temp.sqlstate_of($q$insert into public.proposals (template_key, draft_config) values ('classic-interactive', '{}')$q$) = 'P0001');
 
 select pg_temp.act_as('postgres');
-select pg_temp.check_that('draft_config must be a JSON object', pg_temp.sqlstate_of($q$insert into public.proposals (owner_id, draft_config) values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '[]')$q$) = '23514');
+select pg_temp.check_that('draft_config must be a JSON object', pg_temp.sqlstate_of($q$insert into public.proposals (owner_id, template_key, draft_config) values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'classic-interactive', '[]')$q$) = '23514');
 delete from auth.users where id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
 select pg_temp.check_that('account deletion cascades (profile and proposals removed)',
   (select count(*) from public.proposals where owner_id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb') = 0
