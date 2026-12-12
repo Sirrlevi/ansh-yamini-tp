@@ -9,7 +9,7 @@ let published = null;
 await ctx.route('**/functions/v1/**', async (route) => {
   const url = route.request().url(); const body = route.request().postDataJSON?.() ?? {};
   const json = (status, b) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(b) });
-  if (url.endsWith('/publish')) { published = body; return json(200, { url: 'https://x.test/p/TOKEN', expiresAt: new Date(Date.now() + body.hours * 3600e3).toISOString(), durationHours: body.hours }); }
+  if (url.endsWith('/publish')) { published = body; return json(200, { url: 'https://x.test/p/TOKEN', expiresAt: new Date(Date.now() + body.durationHours * 3600e3).toISOString(), durationHours: body.durationHours }); }
   if (url.endsWith('/register-asset')) {
     const id = body.path.split('/')[2].split('.')[0];
     await page.evaluate(({ id, pid }) => (globalThis.__db.proposal_assets.push({ id, proposal_id: pid, owner_id: 'x', asset_type: 'image', mime_type: 'image/webp', size_bytes: 12345, created_at: new Date().toISOString() }), globalThis.__saveDb()), { id, pid: body.proposalId });
@@ -94,7 +94,7 @@ ok('five duration options', (await page.locator('input[name=hours]').count()) ==
 await page.getByLabel('3 hours').check();
 await page.getByRole('dialog').getByRole('button', { name: 'Publish' }).click();
 await page.getByText('Your link is live').waitFor();
-ok('publish called with chosen hours', published?.hours === 3 && published?.proposalId === pid);
+ok('publish called with chosen hours', published?.durationHours === 3 && published?.proposalId === pid);
 ok('link shown', await page.locator('.link-box').inputValue() === 'https://x.test/p/TOKEN');
 await page.getByRole('button', { name: 'Done' }).click();
 // dashboard
