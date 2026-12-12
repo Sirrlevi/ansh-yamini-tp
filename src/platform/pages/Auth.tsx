@@ -12,6 +12,32 @@ function safeNext(raw: string | null): string {
   return raw && /^\/[a-zA-Z0-9\-_/]*$/.test(raw) && !raw.startsWith('//') ? raw : '/dashboard';
 }
 
+
+function GoogleSignInButton({ redirectTo, onError }: { redirectTo: string; onError: (message: string) => void }) {
+  const [busy, setBusy] = useState(false);
+
+  const signIn = async () => {
+    onError('');
+    setBusy(true);
+    try {
+      const { error: err } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: `${window.location.origin}${redirectTo}` },
+      });
+      if (err) throw err;
+    } catch {
+      setBusy(false);
+      onError('Could not start Google sign-in. Please try again.');
+    }
+  };
+
+  return (
+    <Button type="button" variant="secondary" busy={busy} disabled={!isConfigured} onClick={signIn}>
+      Continue with Google
+    </Button>
+  );
+}
+
 function ConfigWarning() {
   return isConfigured ? null : <Notice tone="warn">Supabase is not configured for this build (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY missing), so accounts cannot work yet.</Notice>;
 }
@@ -44,6 +70,8 @@ export function Login() {
         <h1>Welcome back</h1>
         <ConfigWarning />
         {error ? <Notice tone="error">{error}</Notice> : null}
+        <GoogleSignInButton redirectTo={next} onError={setError} />
+        <p className="auth-divider">or continue with email</p>
         <TextInput label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <TextInput label="Password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         <Button type="submit" busy={busy}>Log in</Button>
@@ -86,6 +114,8 @@ export function Signup() {
         <ConfigWarning />
         {sent ? <Notice tone="ok">Almost there! We sent a confirmation link to {email}. Open it, then log in.</Notice> : null}
         {error ? <Notice tone="error">{error}</Notice> : null}
+        <GoogleSignInButton redirectTo="/dashboard" onError={setError} />
+        <p className="auth-divider">or sign up with email</p>
         <TextInput label="Your name (optional)" autoComplete="name" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
         <TextInput label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <TextInput label="Password" type="password" autoComplete="new-password" hint="At least 10 characters." value={password} onChange={(e) => setPassword(e.target.value)} />
