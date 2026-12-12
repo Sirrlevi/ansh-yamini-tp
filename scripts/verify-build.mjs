@@ -1,44 +1,33 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { strict as assert } from 'node:assert';
+// Post-build sanity checks on dist/. Run after `npm run build`.
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 
-const requiredFiles = [
-  'dist/index.html',
-  'dist/assets/hearts.jpg',
-  'dist/audio/hypnotic.mp3',
-  'dist/audio/High-On-You.mp3',
-];
+const dist = process.argv[2] ?? 'dist';
+const failures = [];
+const check = (name, cond, extra = '') => { if (!cond) failures.push(`${name} ${extra}`); console.log(`${cond ? 'ok  ' : 'FAIL'} ${name}`); };
+const read = (f) => readFileSync(join(dist, f), 'utf8');
+const walk = (dir) => readdirSync(dir).flatMap((n) => { const p = join(dir, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
 
-for (const file of requiredFiles) {
-  assert.ok(existsSync(file), 'Missing production file: ' + file);
-}
+for (const f of ['index.html', 'demo.html', 'p.html', '_redirects', '_headers', 'robots.txt']) check(`dist/${f} exists`, existsSync(join(dist, f)));
+for (const f of ['assets/hearts.jpg', 'audio/High-On-You.mp3']) check(`dist/${f} exists`, existsSync(join(dist, f)));
 
-const html = readFileSync('dist/index.html', 'utf8');
-const names = JSON.parse(readFileSync('names.json', 'utf8'));
-assert.deepEqual(Object.keys(names).sort(), ['credits', 'proposalFor', 'proposedBy'], 'names.json must contain exactly three fields');
-for (const field of ['proposedBy', 'proposalFor', 'credits']) {
-  assert.equal(typeof names[field], 'string', 'names.json field must be a string: ' + field);
-  assert.ok(names[field].trim(), 'names.json field cannot be blank: ' + field);
-}
-assert.match(html, /assets\/index-[^"]+\.js/, 'React mascot bundle is not linked from built HTML');
-assert.match(html, /would you[\s\S]{0,50}be my girlfriend/i, 'The proposal question is missing');
-assert.match(html, /proposalYes[\s\S]*proposalMaybe[\s\S]*proposalNo/, 'All three response choices must be present');
-assert.doesNotMatch(html, /happy birthday|birthday edition|11 december/i, 'Old birthday messaging remains in the page');
-assert.doesNotMatch(html, /<script src="(?:\.\/)?script\.js/, 'The unbundled classic interaction script is still linked');
-assert.doesNotMatch(html, /<script src="(?:\.\/)?mascot-fallback\.js/, 'The unbundled classic fallback script is still linked');
+check('p.html is noindex', /noindex/.test(read('p.html')));
+check('demo.html is noindex', /noindex/.test(read('demo.html')));
+check('_redirects routes /p/* to p.html', /\/p\/\*\s+\/p\.html\s+200/.test(read('_redirects')));
+const headers = read('_headers');
+check('CSP present', /Content-Security-Policy:/.test(headers));
+check('CSP forbids inline script', /script-src 'self'(?!.*unsafe)/.test(headers.split('\n').find((l) => l.includes('Content-Security-Policy')) ?? ''));
+check('/p/* no-store + noindex header', /\/p\/\*[\s\S]*Cache-Control: no-store[\s\S]*noindex/.test(headers));
 
-const cssFiles = readdirSync('dist/assets').filter((file) => file.endsWith('.css'));
-assert.ok(cssFiles.length > 0, 'No compiled CSS bundle was emitted');
-const bundledCss = cssFiles.map((file) => readFileSync('dist/assets/' + file, 'utf8')).join('\n');
-assert.match(bundledCss, /\.ym-static-mascot\b/, 'Reactive fallback styles are not in the CSS bundle');
-assert.match(bundledCss, /\.proposal-answers\b/, 'Proposal answer styles are missing');
+const files = walk(dist).filter((f) => /\.(js|html|css)$/.test(f));
+const all = files.map((f) => readFileSync(f, 'utf8')).join('\n');
+check('immutable creator credit shipped', all.includes('Designed & built by Neeraj.'));
+check('no service-role key / secret names in bundles', !/SERVICE_ROLE|CLEANUP_SECRET|service_role/.test(all));
+check('no JWT-shaped secrets in bundles', !/eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/.test(all));
+check('no private keys in bundles', !/-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(all));
+check('E2E mock not shipped', !/mock-db|__saveDb/.test(all));
+const big = walk(dist).filter((f) => statSync(f).size > 25 * 1024 * 1024);
+check('no file over Cloudflare Pages 25 MiB limit', big.length === 0, big.join(','));
 
-const jsFiles = readdirSync('dist/assets').filter((file) => file.endsWith('.js'));
-assert.ok(jsFiles.some((file) => /^index-.+\.js$/.test(file)), 'The browser entry bundle is missing');
-const bundledJs = jsFiles.map((file) => readFileSync('dist/assets/' + file, 'utf8')).join('\n');
-assert.match(bundledJs, /proposalYes/, 'Proposal answer handler is missing from production JS');
-assert.match(bundledJs, /goToProposal/, 'Proposal navigation handler is missing from production JS');
-assert.match(bundledJs, /musicBtn/, 'Music controls are missing from production JS');
-assert.match(bundledJs, /the little note begins/, 'Mascot slide reactions are missing from production JS');
-assert.match(bundledJs, /Math\.atan2/, 'Fallback eye tracking is missing from production JS');
-
-console.log('Production browser bundles verified: proposal interactions, music player, React mascot, and fallback mascot are all included.');
+if (failures.length) { console.error(`\n${failures.length} check(s) failed`); process.exit(1); }
+console.log('\nAll build checks passed.');

@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main, platform-saas]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install --no-audit --no-fund
+      - name: Syntax-check the plain JS runtime
+        run: node --check script.js && node --check mascot-fallback.js
+      - name: Type-check (strict)
+        run: npm run typecheck
+      - name: Production build (no mock)
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: public-anon-key-placeholder
+      - name: Verify build output
+        run: npm run verify
+      - name: Unit tests
+        run: npm run test:unit
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
+      - name: Browser tests (demo proposal + platform UI with mocked Supabase)
+        run: npm run test:e2e
+
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start a throwaway Postgres with the offline Supabase stub and run RLS tests
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql postgresql-client >/dev/null
+          sudo systemctl start postgresql
+          sudo -u postgres psql -c "alter user postgres password 'postgres'"
+          PGHOST=localhost PGPORT=5432 PGUSER=postgres PGPASSWORD=postgres bash scripts/test-db-offline.sh

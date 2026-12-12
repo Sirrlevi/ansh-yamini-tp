@@ -1,0 +1,56 @@
+/* Theme layer for the classic template. Loaded AFTER style.css; every value comes from CSS variables
+   that classic/theme.ts sets from the (validated) proposal config. Defaults equal the original look. */
+html { font-size: calc(16px * var(--text-scale, 1)); }
+body { background: var(--cream); color: var(--ink); font-family: var(--font-body, 'DM Sans', system-ui, sans-serif); font-weight: var(--body-weight, 400); }
+h1, h2, .intro h1, .intro-heart, .now-playing, .brand-dot { font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif); }
+.slide { background: var(--slide-bg, radial-gradient(ellipse at 50% 43%, #fffefd 0%, #fff9f6 60%, #f8eef0 100%)); }
+.intro { background-color: var(--cream); }
+.button-primary { color: var(--btn-fg, #fff); background: var(--btn-bg, #955068); }
+.button-light { color: var(--rose-deep); border-color: var(--line); background: color-mix(in srgb, var(--paper) 92%, transparent); }
+.slide-finale .button-light { color: var(--rose-deep); }
+.topbar, .story-controls { border-color: var(--line); background: color-mix(in srgb, var(--cream) 88%, transparent); }
+.song-menu, .compliment-card, .gallery-button, .paper-card, .nav-button, .hero-portrait, .intro-heart, .brand-dot, .hero-sticker { border-color: var(--line); background: var(--paper); }
+.nav-next, .nav-next:hover:not(:disabled) { border-color: transparent; color: var(--btn-fg, #fff); background: var(--btn-bg, #955068); }
+.gallery-button span, .creator-credit, .quiet-hint, .body-copy, .lede { color: var(--muted); }
+.progress-track { background: var(--line); }
+.ambient-layer { position: fixed; z-index: 15; inset: 0; overflow: hidden; pointer-events: none; }
+.ambient-layer span { position: absolute; bottom: -30px; color: var(--rose); opacity: 0; }
+
+/* Optional per-section photos and gallery layouts (editor options) */
+.section-photo { display: block; width: min(60vw, 210px); aspect-ratio: 1; flex: 0 0 auto; border: 5px solid var(--paper); border-radius: 22px; object-fit: cover; box-shadow: 0 12px 30px rgba(91, 51, 67, .16); }
+.gallery--stack { grid-template-columns: minmax(0, 1fr); width: min(100%, 300px); }
+.gallery .gallery-button img { aspect-ratio: .72; }
+.gallery--stack .gallery-button img { aspect-ratio: 1.2; }
+.intro-credit { position: absolute; right: 0; bottom: max(14px, env(safe-area-inset-bottom)); left: 0; margin: 0 auto; text-align: center; }
+
+/* ------------------------------------------------------------------ */
+/* Mascot skins + placement (Phase 7). One mascot only: skins recolour  */
+/* the existing SVG via CSS, they never add a second bear. Nothing here */
+/* changes pointer-events, so the mascot can never block the controls.  */
+/* ------------------------------------------------------------------ */
+#yamini-mascot-root[data-placement="left"] .ym-mascot-fixed,
+#yamini-mascot-root[data-placement="left"] .ym-static-mascot {
+  right: auto;
+  left: max(12px, env(safe-area-inset-left));
+}
+#yamini-mascot-root[data-placement="left"] .ym-mascot-bubble,
+#yamini-mascot-root[data-placement="left"] .ym-static-mascot__bubble {
+  right: auto;
+  left: -4px;
+  transform-origin: 8% 100%;
+  border-radius: 16px 16px 16px 5px;
+}
+#yamini-mascot-root[data-placement="left"] .ym-mascot-bubble::after,
+#yamini-mascot-root[data-placement="left"] .ym-static-mascot__bubble::after {
+  right: auto;
+  left: 17px;
+}
+/* Body / ear / paw fills are the only elements painted #fffdfb in the SVG. */
+#yamini-mascot-root[data-variant="pink"] [fill="#fffdfb"] { fill: #fbcfdc; }
+#yamini-mascot-root[data-variant="teddy"] [fill="#fffdfb"] { fill: #c99a68; }
+#yamini-mascot-root[data-variant="heart"] [fill="#fffdfb"] { fill: #ffe6ec; }
+#yamini-mascot-root[data-variant="heart"] [stroke="#402626"] { stroke: #8e3a57; }
+#yamini-mascot-root[data-variant="minimal"] [fill="#fffdfb"] { fill: #ffffff; }
+#yamini-mascot-root[data-variant="minimal"] [stroke="#402626"] { stroke: #555; }
+#yamini-mascot-root[data-variant="minimal"] [class*="cheeks"] { display: none; }
+#yamini-mascot-root[data-variant="sweetheart"] [class*="cheeks"] ellipse { rx: 16px; fill: #f58aa5; }

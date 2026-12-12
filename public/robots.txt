@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /$
+Disallow: /p/
+Disallow: /dashboard
+Disallow: /editor/
+Disallow: /preview/
+Disallow: /settings
