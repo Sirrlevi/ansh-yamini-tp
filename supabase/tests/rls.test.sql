@@ -25,13 +25,13 @@ declare n bigint;
 begin execute sql into n; return n; exception when insufficient_privilege then return -1; end $$;
 
 -- run `sql`; return the SQLSTATE of the error, or 'ok'
-create function pg_temp.sqlstate_of(sql text) returns text language plpgsql as $
+create function pg_temp.sqlstate_of(sql text) returns text language plpgsql as $function$
 begin
   execute sql;
   return 'ok';
 exception when others then
   return sqlstate;
-end $;
+end $function$;
 
 -- The production hardening migration revokes PUBLIC's default function EXECUTE grant.
 -- These temporary assertion helpers are intentionally callable after SET ROLE in this test.
