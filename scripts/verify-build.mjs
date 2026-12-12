@@ -16,7 +16,7 @@ check('demo.html is noindex', /noindex/.test(read('demo.html')));
 check('_redirects routes /p/* to p.html', /\/p\/\*\s+\/p\.html\s+200/.test(read('_redirects')));
 const headers = read('_headers');
 check('CSP present', /Content-Security-Policy:/.test(headers));
-check('CSP forbids inline script', /script-src 'self'(?!.*unsafe)/.test(headers.split('\n').find((l) => l.includes('Content-Security-Policy')) ?? ''));
+check('CSP forbids inline/eval script', (() => { const d = (headers.split('\n').find((l) => l.includes('Content-Security-Policy')) ?? '').split(';').map((x) => x.trim().replace(/^Content-Security-Policy:\s*/, '')).find((x) => x.startsWith('script-src')); return d === "script-src 'self'"; })());
 check('/p/* no-store + noindex header', /\/p\/\*[\s\S]*Cache-Control: no-store[\s\S]*noindex/.test(headers));
 
 const files = walk(dist).filter((f) => /\.(js|html|css)$/.test(f));

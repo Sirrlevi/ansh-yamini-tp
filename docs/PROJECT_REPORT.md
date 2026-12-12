@@ -14,6 +14,11 @@ claimed as tested unless it appears under "Run and passed".
 | Browser e2e of the platform (`tests/e2e/platform.test.mjs`, in-memory Supabase mock, Edge Functions intercepted) | 38 / 38 |
 | `tsc --strict` on config, token, media, markup, theme modules | clean |
 
+## Verified by GitHub Actions CI (run on branch `platform-saas`, all green)
+
+Strict `tsc` over all TSX/TS, real `vite build`, `npm run verify` (headers, no secrets, credit present), unit tests,
+Chromium e2e on the real Vite build with the real React mascot (demo + platform, mocked Supabase), and DB/RLS tests on a Postgres service.
+
 ## Phases
 
 0. **Audit** (`docs/PHASE0_AUDIT.md`). Found and fixed a real bug: undeclared `timer` in `mascot-fallback.js` threw on every scroll.
@@ -31,10 +36,10 @@ claimed as tested unless it appears under "Run and passed".
 
 ## CI-pending / not verified
 
-- `npm run build` (Vite) and `npm run typecheck` over the React/TSX files and Edge Functions. If `typecheck` reports errors, `npm run build` (plain `vite build`) is deliberately not blocked by them.
+- Typecheck of the Edge Functions under Deno (they are outside the Node `tsc` scope).
 - Edge Functions on the real Deno runtime and a full publish -> view -> expire lifecycle against a real Supabase project.
-- The React (framer-motion) mascot in a real build; the sandbox tested the static fallback mascot. CSS skins target the SVG fill attributes of both.
-- CSP behaviour in a real browser, Cloudflare `_redirects`/`_headers` behaviour, email confirmation flow.
+- Visual check of the mascot skins by eye (tests assert presence/placement, not looks).
+- CSP behaviour in a real browser (e2e runs on `vite preview`, which does not serve `_headers`), Cloudflare `_redirects`/`_headers` behaviour, email confirmation flow.
 - Real Android Chrome. Only Chromium with Pixel 7 emulation was used.
 
 ## Known limitations and decisions
