@@ -50,5 +50,7 @@ Deno.serve(async (req) => {
     p_snapshot: snapshot,
   });
   if (error) return json(req, 500, { error: 'publish_failed' });
-  return json(req, 200, { url: `${SITE_URL()}/p/${token}`, expiresAt, durationHours: hours });
+  // Use the explicit HTML entry instead of a pretty /p/:token rewrite. This works on both
+  // Cloudflare Pages and Workers Static Assets, where _redirects handling can differ.
+  return json(req, 200, { url: `${SITE_URL()}/p.html?token=${encodeURIComponent(token)}`, expiresAt, durationHours: hours });
 });
