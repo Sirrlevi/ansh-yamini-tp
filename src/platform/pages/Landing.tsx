@@ -1,6 +1,7 @@
 import { Layout } from '../Layout.tsx';
 import { Link } from '../router.tsx';
 import { useAuth } from '../auth.tsx';
+import { TEMPLATE_PRESETS } from '../templatePresets.ts';
 
 export function Landing() {
   const { user } = useAuth();
@@ -26,14 +27,21 @@ export function Landing() {
       </section>
 
       <section aria-labelledby="tpl">
-        <h2 id="tpl" className="section-title">Templates</h2>
-        <div className="card template-card">
-          <img src="/assets/hearts.jpg" alt="" loading="lazy" width="160" height="160" />
-          <div>
-            <h3>Classic Interactive Proposal</h3>
-            <p>A letter, a heart-catching game, a scratch card, a photo gallery, little notes and a gentle Yes / Maybe / No question — with a bear mascot who follows along.</p>
-            <a href="/demo" className="btn btn--ghost">Try the demo</a>
-          </div>
+        <div className="template-section-head">
+          <p className="eyebrow">MADE FOR YOUR KIND OF STORY</p>
+          <h2 id="tpl" className="section-title">Start with a template.</h2>
+          <p>Six distinct starting points. Every detail stays editable.</p>
+        </div>
+        <div className="landing-template-grid">
+          {TEMPLATE_PRESETS.slice(0, 3).map((template) => (
+            <article className="landing-template" key={template.id}>
+              <img src={template.image} alt="" loading="lazy" />
+              <div><span>{template.mood}</span><h3>{template.name}</h3><p>{template.description}</p></div>
+            </article>
+          ))}
+        </div>
+        <div className="hero__cta template-cta">
+          <Link to={user ? '/templates' : '/signup'} className="btn btn--secondary">Explore all templates</Link>
         </div>
       </section>
 
