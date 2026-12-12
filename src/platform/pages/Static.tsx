@@ -1,35 +1,53 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Layout } from '../Layout.tsx';
 import { Link, useNavigate } from '../router.tsx';
 import { useAuth } from '../auth.tsx';
-import { ApiError, createProposal, deleteAccount, listTemplates, reportAbuse, type TemplateRow } from '../api.ts';
+import { ApiError, createProposal, deleteAccount, reportAbuse } from '../api.ts';
 import { Button, ConfirmDialog, Notice, Select, TextArea, TextInput, useToast } from '../ui.tsx';
+import { createTemplateConfig, TEMPLATE_PRESETS, type TemplatePresetId } from '../templatePresets.ts';
 
 export function Templates() {
-  const [items, setItems] = useState<TemplateRow[] | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<TemplatePresetId | null>(null);
   const navigate = useNavigate();
   const toast = useToast();
-  useEffect(() => { listTemplates().then(setItems).catch((e: Error) => toast(e.message, 'error')); }, [toast]);
-  const use = async () => {
-    setBusy(true);
-    try { navigate(`/editor/${(await createProposal('My proposal')).id}`); }
-    catch (e) { toast((e as Error).message, 'error'); setBusy(false); }
+
+  const useTemplate = async (id: TemplatePresetId, name: string) => {
+    setBusy(id);
+    try {
+      const proposal = await createProposal(name, createTemplateConfig(id));
+      navigate(`/editor/${proposal.id}`);
+    } catch (e) {
+      toast((e as Error).message, 'error');
+      setBusy(null);
+    }
   };
+
   return (
-    <Layout>
-      <h1>Templates</h1>
-      {(items ?? []).map((t) => (
-        <div key={t.template_key} className="card template-card">
-          {t.preview_image ? <img src={t.preview_image} alt="" width="160" height="160" /> : null}
-          <div>
-            <h2>{t.name}</h2>
-            <p>{t.description}</p>
-            <Button busy={busy} onClick={use}>Use this template</Button>{' '}
-            <a className="btn btn--ghost" href="/demo">Preview demo</a>
-          </div>
-        </div>
-      ))}
+    <Layout wide>
+      <section className="templates-heading">
+        <p className="eyebrow">START WITH A FEELING</p>
+        <h1>Choose your story.</h1>
+        <p className="lead">Each template is a starting point. You can change every word, colour, photo, section and mascot later.</p>
+      </section>
+      <div className="template-gallery">
+        {TEMPLATE_PRESETS.map((template, index) => (
+          <article key={template.id} className="template-option">
+            <div className="template-option__visual" style={{ '--template-accent': template.accent } as React.CSSProperties}>
+              <img src={template.image} alt="" loading="lazy" />
+              <span className="template-option__number">{String(index + 1).padStart(2, '0')}</span>
+              <span className="template-option__mood">{template.mood}</span>
+            </div>
+            <div className="template-option__body">
+              <h2>{template.name}</h2>
+              <p>{template.description}</p>
+              <Button block busy={busy === template.id} disabled={busy !== null} onClick={() => void useTemplate(template.id, template.name)}>
+                Use this template
+              </Button>
+            </div>
+          </article>
+        ))}
+      </div>
+      <p className="template-footnote">No template locks you in. Everything stays editable after you create it.</p>
     </Layout>
   );
 }
