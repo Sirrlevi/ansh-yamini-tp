@@ -29,7 +29,7 @@ export interface ProposalRow {
   published_at: string | null;
   expires_at: string | null;
   revoked_at: string | null;
-  cleanup_status: string;
+
   created_at: string;
   updated_at: string;
   draft_config: unknown;
@@ -38,7 +38,7 @@ export interface AssetRow { id: string; proposal_id: string; asset_type: 'image'
 export interface TemplateRow { template_key: string; name: string; description: string; preview_image: string | null }
 
 // NEVER select('*'): column grants deliberately hide share_token_hash and published_snapshot.
-const PROPOSAL_COLUMNS = 'id,title,template_key,status,published_at,expires_at,revoked_at,cleanup_status,created_at,updated_at,draft_config';
+const PROPOSAL_COLUMNS = 'id,title,template_key,status,published_at,expires_at,revoked_at,created_at,updated_at,draft_config';
 const ASSET_COLUMNS = 'id,proposal_id,asset_type,mime_type,size_bytes,created_at';
 
 export class ApiError extends Error {
