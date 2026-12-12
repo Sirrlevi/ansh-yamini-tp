@@ -319,3 +319,15 @@
 }
 .ym-mascot-fixed[data-variant="minimal"] .ym-mascot-bubble{border-color:#d8d8d8;box-shadow:0 5px 16px rgba(0,0,0,.06)}
 .ym-mascot-fixed[data-variant="minimal"] .ym-mascot-inner{filter:drop-shadow(0 3px 3px rgba(0,0,0,.04))}
+
+.ym-mascot-fixed[data-variant="heart"] .ym-mascot-inner::before{animation:ym-skin-pulse 1.9s ease-in-out infinite}
+.ym-mascot-fixed[data-variant="pink"] .ym-mascot-inner::before{animation:ym-skin-sway 3s ease-in-out infinite}
+.ym-mascot-fixed[data-variant="teddy"] .ym-mascot-inner::before{animation:ym-skin-twinkle 2.8s ease-in-out infinite}
+@keyframes ym-skin-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+@keyframes ym-skin-sway{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(8deg) scale(1.08)}}
+@keyframes ym-skin-twinkle{0%,100%{opacity:.72;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){
+  .ym-mascot-fixed[data-variant="heart"] .ym-mascot-inner::before,
+  .ym-mascot-fixed[data-variant="pink"] .ym-mascot-inner::before,
+  .ym-mascot-fixed[data-variant="teddy"] .ym-mascot-inner::before{animation:none!important}
+}
