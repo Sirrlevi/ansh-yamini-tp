@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Layout } from '../Layout.tsx';
 import { Link, useNavigate } from '../router.tsx';
-import { createProposal, deleteProposal, duplicateProposal, effectiveStatus, listProposals, revokeProposal, type ProposalRow } from '../api.ts';
+import { deleteProposal, duplicateProposal, effectiveStatus, listProposals, revokeProposal, type ProposalRow } from '../api.ts';
 import { Button, ConfirmDialog, EmptyState, Notice, Skeleton, StatusBadge, useToast } from '../ui.tsx';
 import { PublishDialog } from '../PublishDialog.tsx';
 
@@ -34,16 +34,6 @@ export function Dashboard() {
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { const t = window.setInterval(() => tick((n) => n + 1), 30000); return () => window.clearInterval(t); }, []);
 
-  const create = async () => {
-    setBusyId('new');
-    try {
-      const p = await createProposal('My proposal');
-      navigate(`/editor/${p.id}`);
-    } catch (e) {
-      toast((e as Error).message, 'error');
-      setBusyId(null);
-    }
-  };
   const duplicate = async (p: ProposalRow) => {
     setBusyId(p.id);
     try { await duplicateProposal(p); toast('Duplicated (photos and music are not copied).', 'ok'); await load(); }
@@ -69,7 +59,7 @@ export function Dashboard() {
     <Layout wide>
       <div className="page-head">
         <h1>My proposals</h1>
-        <Button busy={busyId === 'new'} onClick={create}>+ New proposal</Button>
+        <Button onClick={() => navigate('/templates')}>+ New proposal</Button>
       </div>
       {error ? <Notice tone="error">{error} <button className="linklike" onClick={load}>Retry</button></Notice> : null}
       {items ? (
@@ -77,7 +67,7 @@ export function Dashboard() {
       ) : null}
       {!items && !error ? <div className="grid"><Skeleton /><Skeleton /><Skeleton /></div> : null}
       {items && items.length === 0 ? (
-        <EmptyState title="No proposals yet" action={<Button onClick={create}>Create your first proposal</Button>}>Start from the classic template and make it yours.</EmptyState>
+        <EmptyState title="No proposals yet" action={<Button onClick={() => navigate('/templates')}>Choose a template</Button>}>Start from the classic template and make it yours.</EmptyState>
       ) : null}
       <div className="grid">
         {(items ?? []).map((p) => {
