@@ -1,7 +1,8 @@
 /**
  * Public + preview renderer (p.html).
  *
- *  - /p/<token>        public link. The server (get-proposal Edge Function) decides if it is still live.
+ *  - /p.html?token=…  public link (works with Workers Static Assets without rewrite rules).
+ *  - /p/<token>        legacy pretty URL, where the host supports _redirects.
  *  - /p.html?embed=1   editor preview iframe: receives the draft config by postMessage from the same origin.
  *
  * Nothing here trusts the browser clock for expiry: an expired / revoked link gets 410 from the server.
@@ -58,7 +59,8 @@ async function show(cfg: ProposalConfig, resolveAsset: (id: string) => string, m
 }
 
 async function loadPublic(): Promise<void> {
-  const token = /^\/p\/([A-Za-z0-9_-]{20,64})\/?$/.exec(location.pathname)?.[1];
+  const token = /^\/p\/([A-Za-z0-9_-]{20,64})\/?$/.exec(location.pathname)?.[1]
+    ?? new URLSearchParams(location.search).get('token')?.match(/^[A-Za-z0-9_-]{20,64}$/)?.[0];
   if (!token) {
     location.replace('/404');
     return;
