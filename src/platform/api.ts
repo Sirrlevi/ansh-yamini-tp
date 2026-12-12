@@ -112,7 +112,7 @@ export async function getProposal(id: string): Promise<ProposalRow | null> {
 export async function createProposal(title: string, config: ProposalConfig = defaultConfig()): Promise<ProposalRow> {
   const { data, error } = await supabase
     .from('proposals')
-    .insert({ id: crypto.randomUUID(), title: title.trim().slice(0, 80) || 'Untitled proposal', template_key: TEMPLATE_KEY, draft_config: config })
+    .insert({ title: title.trim().slice(0, 80) || 'Untitled proposal', template_key: TEMPLATE_KEY, draft_config: config })
     .select(PROPOSAL_COLUMNS)
     .single();
   if (error) {
