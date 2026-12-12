@@ -40,7 +40,7 @@ export function Templates() {
             <div className="template-option__body">
               <h2>{template.name}</h2>
               <p>{template.description}</p>
-              <Button block busy={busy === template.id} disabled={busy !== null} onClick={() => void useTemplate(template.id, template.name)}>
+              <Button className="template-option__button" busy={busy === template.id} disabled={busy !== null} onClick={() => void useTemplate(template.id, template.name)}>
                 Use this template
               </Button>
             </div>
