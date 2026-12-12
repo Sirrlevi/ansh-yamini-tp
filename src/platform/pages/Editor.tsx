@@ -4,7 +4,7 @@ import { Link, useParams } from '../router.tsx';
 import { useAuth } from '../auth.tsx';
 import { deleteAsset, effectiveStatus, getProposal, listAssets, signedAssetUrls, type AssetRow, type ProposalRow } from '../api.ts';
 import { ConfigSchema, defaultConfig, pruneMissingAssets, type ProposalConfig } from '../../../supabase/functions/_shared/config.ts';
-import { Button, Notice, PageLoader, TextInput, useToast } from '../ui.tsx';
+import { Button, Notice, PageLoader, useToast } from '../ui.tsx';
 import { PublishDialog } from '../PublishDialog.tsx';
 import { PreviewFrame } from '../editor/Preview.tsx';
 import { useDraft, type SaveState } from '../editor/useDraft.ts';

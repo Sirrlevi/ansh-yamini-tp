@@ -25,6 +25,7 @@
     "mascot-react/**/*.ts",
     "mascot-react/**/*.tsx",
     "script.d.ts",
+    "mascot-fallback.d.ts",
     "vite.config.ts",
     "supabase/functions/_shared/config.ts"
   ]
