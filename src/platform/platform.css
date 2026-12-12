@@ -124,3 +124,6 @@ input[aria-invalid=true]{border-color:var(--err)}
 }
 
 .editor__controls{min-width:0}
+
+.auth-divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.85rem;text-align:center;margin:0}
+.auth-divider::before,.auth-divider::after{content:"";height:1px;flex:1;background:var(--line)}
