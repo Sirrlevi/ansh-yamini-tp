@@ -8,7 +8,8 @@ import { getMascotSkin } from './bot-avatars.ts';
 
 export type MascotMood =
   | 'idle' | 'happy' | 'love' | 'curious' | 'sleepy'
-  | 'wave' | 'shy' | 'thinking' | 'celebrate';
+  | 'wave' | 'shy' | 'thinking' | 'celebrate'
+  | 'laughing' | 'crying' | 'blushing' | 'surprised' | 'dancing';
 
 export type MascotState =
   | 'IDLE' | 'TRACKING' | 'CURIOUS' | 'INTERACTIVE' | 'WANDERING';
@@ -52,9 +53,16 @@ declare global {
 }
 
 const MOODS: MascotMood[] = [
-  'idle', 'happy', 'love', 'curious', 'sleepy',
-  'wave', 'shy', 'thinking', 'celebrate'
+  'idle', 'happy', 'love', 'curious', 'sleepy', 'wave',
+  'shy', 'thinking', 'celebrate', 'laughing', 'crying',
+  'blushing', 'surprised', 'dancing'
 ];
+
+const MOOD_EMOTES: Partial<Record<MascotMood, string>> = {
+  happy: '☺', love: '💗', curious: '？', sleepy: 'Zzz', wave: '👋',
+  shy: '🌸', thinking: '💭', celebrate: '✨', laughing: '😂',
+  crying: '💧', blushing: '🌷', surprised: '✦', dancing: '♫'
+};
 
 const REACTIONS: Record<string, { mood: MascotMood; messages: string[] }> = {
   hello: { mood: 'wave', messages: ['oh, hi there ♡', 'i was waiting for you', 'hello, little human'] },
@@ -63,13 +71,23 @@ const REACTIONS: Record<string, { mood: MascotMood; messages: string[] }> = {
   cute: { mood: 'happy', messages: ['that was adorable', 'hehe, cute', 'i saw that ♡'] },
   curious: { mood: 'curious', messages: ['what are we looking at?', 'hmm... interesting', 'tell me more'] },
   sleepy: { mood: 'sleepy', messages: ['tiny recharge break?', 'just resting for a moment', 'cozy mode activated'] },
-  shy: { mood: 'shy', messages: ['oh stop, you are making me blush', 'well... thank you ♡', 'hehe, shy now'] },
+  shy: { mood: 'blushing', messages: ['oh stop, you are making me blush', 'well... thank you ♡', 'hehe, shy now'] },
+  blush: { mood: 'blushing', messages: ['a little flustered now 🌷', 'you are making me blush'] },
+  blushing: { mood: 'blushing', messages: ['a little flustered now 🌷', 'you are making me blush'] },
+  laugh: { mood: 'laughing', messages: ['hehehehe', 'that was actually funny', 'i cannot stop giggling'] },
+  laughing: { mood: 'laughing', messages: ['hehehehe', 'tiny giggle attack', 'that made my day'] },
+  cry: { mood: 'crying', messages: ['a tiny tear, then a tiny hug', 'oh no, feeling a little soft'] },
+  crying: { mood: 'crying', messages: ['a tiny tear, then a tiny hug', 'sending a gentle little hug'] },
+  surprise: { mood: 'surprised', messages: ['oh!', 'wait, what was that?', 'did not see that coming ✦'] },
+  surprised: { mood: 'surprised', messages: ['oh!', 'did not see that coming ✦'] },
+  dance: { mood: 'dancing', messages: ['tiny dance break!', 'this song has a good feeling', 'shall we dance?'] },
+  dancing: { mood: 'dancing', messages: ['tiny dance break!', 'this song has a good feeling'] },
   thinking: { mood: 'thinking', messages: ['hmm, let me think', 'one tiny thought...', 'i have a feeling about this'] },
   wave: { mood: 'wave', messages: ['this way!', 'come along ♡', 'on to the next little thing'] },
-  gallery: { mood: 'love', messages: ['these are ridiculously cute', 'which one is your favourite?', 'tiny sticker appreciation club'] },
-  notes: { mood: 'shy', messages: ['a little note worth keeping ♡', 'that one is worth keeping', 'i like this part'] },
-  game: { mood: 'celebrate', messages: ['quick, catch it!', 'you are getting good at this', 'another one!'] },
-  music: { mood: 'happy', messages: ['oh, this song', 'little soundtrack moment ♡', 'i approve of this one'] },
+  gallery: { mood: 'curious', messages: ['these are ridiculously cute', 'which one is your favourite?', 'tiny sticker appreciation club'] },
+  notes: { mood: 'blushing', messages: ['a little note worth keeping ♡', 'that one is worth keeping', 'i like this part'] },
+  game: { mood: 'laughing', messages: ['quick, catch it!', 'you are getting good at this', 'another one!'] },
+  music: { mood: 'dancing', messages: ['oh, this song', 'little soundtrack moment ♡', 'i approve of this one'] },
   tap: { mood: 'love', messages: ['boop!', 'you found me', 'one heart for you', 'hehe ♡'] }
 };
 
@@ -97,6 +115,7 @@ export function InteractiveMascot({
   const machineStateRef = useRef<MascotState>('IDLE');
   const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const speechTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const moodTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reactRef = useRef<((kind: string, options?: { message?: string; mood?: MascotMood }) => void) | null>(null);
 
   const [visible, setVisible] = useState(initiallyVisible);
@@ -156,22 +175,34 @@ export function InteractiveMascot({
     setMachineState('INTERACTIVE');
     setMoodState(nextMood);
     say(options?.message ?? pick(preset.messages));
-    if (nextMood === 'love' || nextMood === 'celebrate' || kind === 'tap') {
+    const symbol = MOOD_EMOTES[nextMood];
+    if (symbol) setEmote({ id: Date.now(), symbol });
+    if (nextMood === 'love' || nextMood === 'celebrate' || nextMood === 'laughing' || kind === 'tap') {
       spawnHearts(kind === 'tap' ? 6 : 9);
     }
     lastReactionRef.current = Date.now();
-    timersRef.current.push(setTimeout(() => {
+    clearTimer(moodTimerRef.current);
+    moodTimerRef.current = setTimeout(() => {
       setMachineState('IDLE');
       setMoodState('idle');
-    }, 3200));
-  }, [say, spawnHearts]);
+      moodTimerRef.current = null;
+    }, 3200);
+  }, [clearTimer, say, spawnHearts]);
   reactRef.current = react;
 
   const setMood = useCallback((nextMood: MascotMood, text?: string) => {
     setMachineState('INTERACTIVE');
     setMoodState(nextMood);
+    const symbol = MOOD_EMOTES[nextMood];
+    if (symbol) setEmote({ id: Date.now(), symbol });
     if (text) say(text);
-  }, [say]);
+    clearTimer(moodTimerRef.current);
+    moodTimerRef.current = setTimeout(() => {
+      setMachineState('IDLE');
+      setMoodState('idle');
+      moodTimerRef.current = null;
+    }, 3200);
+  }, [clearTimer, say]);
 
   const show = useCallback(() => {
     setHasAppeared(true);
@@ -235,7 +266,7 @@ export function InteractiveMascot({
         lastHoverTargetRef.current = hovered;
         lastHoverAtRef.current = Date.now();
         if (hovered.classList.contains('gallery-button')) reactRef.current?.('gallery', { message: 'ooh, look at these little things ♡' });
-        else if (hovered.classList.contains('compliment-card')) reactRef.current?.('shy', { message: 'you are making me blush' });
+        else if (hovered.classList.contains('compliment-card')) reactRef.current?.('blush', { message: 'you are making me blush' });
         else if (hovered.id === 'balloon') reactRef.current?.('curious', { message: 'are we opening that?' });
         else if (hovered.id === 'measure') reactRef.current?.('thinking', { message: 'trying to find the right words...' });
         else if (hovered.classList.contains('envelope-button')) reactRef.current?.('notes', { message: 'a tiny secret note?' });
@@ -302,13 +333,13 @@ export function InteractiveMascot({
         const slideMessages: Record<number, { type: string; message: string }> = {
           0: { type: 'hello', message: 'the little note begins ♡' },
           1: { type: 'love', message: 'i wanted you to know something' },
-          2: { type: 'shy', message: 'you are making me blush too' },
+          2: { type: 'blush', message: 'you are making me blush too' },
           3: { type: 'curious', message: 'a little letter... what could it be?' },
-          4: { type: 'game', message: 'quick, catch a little sparkle!' },
-          5: { type: 'curious', message: 'what is hiding underneath?' },
+          4: { type: 'laugh', message: 'quick, catch a little sparkle!' },
+          5: { type: 'surprise', message: 'ooh, what is hiding underneath?' },
           6: { type: 'gallery', message: 'tiny sticker appreciation club' },
-          7: { type: 'notes', message: 'a little note worth keeping ♡' },
-          8: { type: 'thinking', message: 'let me calculate the love...' },
+          7: { type: 'blush', message: 'a little note worth keeping ♡' },
+          8: { type: 'love', message: 'let me calculate the love...' },
           9: { type: 'shy', message: 'your answer, whenever you are ready ♡' },
           10: { type: 'love', message: 'a little heart, whatever you choose ♡' }
         };
@@ -343,14 +374,14 @@ export function InteractiveMascot({
       else if (control.id === 'proposalMaybe') react('thinking', { message: 'take all the time you need' });
       else if (control.id === 'proposalNo') react('wave', { message: 'thank you for being honest' });
       else if (control.classList.contains('gallery-button')) react('gallery');
-      else if (control.classList.contains('compliment-card')) react('shy');
+      else if (control.classList.contains('compliment-card')) react('blush');
       else if (/hug|embrace/.test(labelText)) react('love');
-      else if (/balloon|open|wish/.test(labelText) || control.id === 'balloon') react('success');
-      else if (/catch|collect|heart/.test(labelText) || slideIndex === 4) react('game');
-      else if (/music|song|playlist/.test(labelText) || control.id === 'musicBtn') react('music');
+      else if (/balloon|open|wish/.test(labelText) || control.id === 'balloon') react('surprise');
+      else if (/catch|collect|heart/.test(labelText) || slideIndex === 4) react('laugh');
+      else if (/music|song|playlist/.test(labelText) || control.id === 'musicBtn') react('dance');
       else if (/scratch|reveal/.test(labelText) || slideIndex === 5) react('curious', { message: 'ooh, what is hiding here?' });
-      else if (/note|envelope/.test(labelText) || slideIndex === 7) react('notes');
-      else if (/measure/.test(labelText) || control.id === 'measure') react('thinking');
+      else if (/note|envelope/.test(labelText) || slideIndex === 7) react('blush');
+      else if (/measure/.test(labelText) || control.id === 'measure') react('love');
       else if (/next|previous|page|replay|continue/.test(labelText)) react('wave');
       else return;
       lastReactionRef.current = now;
@@ -414,6 +445,7 @@ export function InteractiveMascot({
   useEffect(() => () => {
     timersRef.current.forEach(clearTimeout);
     clearTimer(speechTimerRef.current);
+    clearTimer(moodTimerRef.current);
   }, [clearTimer]);
 
   const handleTap = useCallback(() => {
