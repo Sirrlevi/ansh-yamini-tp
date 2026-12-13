@@ -34,7 +34,7 @@ export function Landing() {
         </div>
         <div className="landing-template-grid">
           {TEMPLATE_PRESETS.slice(0, 3).map((template) => (
-            <article className="landing-template" key={template.id}>
+            <article className="landing-template" key={template.id} data-visual-style={template.visualStyle} style={{ '--template-accent': template.accent } as React.CSSProperties}>
               <img src={template.image} alt="" loading="lazy" />
               <div><span>{template.mood}</span><h3>{template.name}</h3><p>{template.description}</p></div>
             </article>
