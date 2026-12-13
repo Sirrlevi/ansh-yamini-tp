@@ -90,7 +90,7 @@ Deno.serve(async (req) => {
       '<code>' + html(reportedUrl) + '</code>',
       '',
       '<b>REPORT DETAILS</b>',
-      '<b>Reason:</b> ' + html(labels[reason] ?? reason),
+      '<b>Reason:</b> ' + html(reason),
       '<b>Submitted:</b> ' + html(new Date().toISOString()),
       '<b>Proposal:</b> ' + html(proposal?.title ?? 'No matching proposal'),
       '<b>Template / status:</b> ' + html(proposal ? proposal.template_key + ' / ' + proposal.status : 'Not matched to a proposal'),
