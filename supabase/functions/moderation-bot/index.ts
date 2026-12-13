@@ -121,6 +121,8 @@ async function act(admin:Admin,action:'revoke'|'delete'|'block'|'unblock',c:Cont
       user_id:ownerId,reason:'Blocked from Telegram moderation for report #'+id,report_id:id,created_by:adminId,
     },{onConflict:'user_id'});
     if(error) throw new Error('Could not block creator account.');
+    // Also block future sign-ins (100-year ban); DB policy still protects requests made by existing JWTs.
+    const {error:authBanError}=await admin.auth.admin.updateUserById(ownerId,{ban_duration:'876000h'});
     const {data:live,error:listError}=await admin.from('proposals').select('id').eq('owner_id',ownerId).eq('status','published').limit(100);
     if(listError) throw new Error('Account block is active, but link listing failed. Links remain denied by the blocklist.');
     let revoked=0;
@@ -130,7 +132,7 @@ async function act(admin:Admin,action:'revoke'|'delete'|'block'|'unblock',c:Cont
     }
     const files=await drainStorageQueue(admin,200);
     await status(admin,id,'reviewing',adminId);
-    return 'Creator blocked. '+revoked+'/'+(live?.length??0)+' active links revoked. Every share is denied while blocked. Files removed: '+files.removed+'.';
+    return 'Creator blocked. '+revoked+'/'+(live?.length??0)+' active links revoked. Every share is denied while blocked. Files removed: '+files.removed+'. '+(authBanError?'Note: Auth sign-in ban failed; platform restrictions remain active.':'Sign-in is also blocked.');
   }
   // Old live links must stay revoked before removing the block, or they would become public again.
   const {data:live,error:listError}=await admin.from('proposals').select('id').eq('owner_id',ownerId).eq('status','published').limit(100);
@@ -141,8 +143,10 @@ async function act(admin:Admin,action:'revoke'|'delete'|'block'|'unblock',c:Cont
   }
   const {data:remaining,error:checkError}=await admin.from('proposals').select('id').eq('owner_id',ownerId).eq('status','published').limit(1);
   if(checkError||(remaining?.length??0)>0) throw new Error('Some links remain active. The block has been kept.');
+  const {error:authUnbanError}=await admin.auth.admin.updateUserById(ownerId,{ban_duration:'none'});
+  if(authUnbanError) throw new Error('Could not lift the authentication ban; the platform block remains active.');
   const {error}=await admin.from('user_blocks').delete().eq('user_id',ownerId);
-  if(error) throw new Error('Could not unblock creator.');
+  if(error) throw new Error('Could not remove the platform block.');
   await drainStorageQueue(admin,200);
   await status(admin,id,'reviewing',adminId);
   return 'Creator unblocked. Previous links remain revoked and must be republished.';
