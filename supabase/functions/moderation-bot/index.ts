@@ -156,10 +156,30 @@ const ok=()=>new Response('ok',{status:200,headers:{'content-type':'text/plain; 
 Deno.serve(async(req)=>{
   if(req.method!=='POST') return new Response('method_not_allowed',{status:405});
   const expected=Deno.env.get('TELEGRAM_WEBHOOK_SECRET')??'';
-  const supplied=req.headers.get('x-telegram-bot-api-secret-token')??'';
-  if(expected.length<32||!safeEqual(expected,supplied)) return new Response('unauthorized',{status:401});
   const token=Deno.env.get('TELEGRAM_BOT_TOKEN')??'';
   const adminId=Deno.env.get('TELEGRAM_ADMIN_ID')??'';
+  const path=new URL(req.url).pathname;
+
+  // One-time setup endpoint. The shared secret is never exposed in a browser URL.
+  if(path.endsWith('/setup')){
+    const setupSecret=req.headers.get('x-telegram-setup-secret')??'';
+    if(expected.length<32||!safeEqual(expected,setupSecret)) return new Response('unauthorized',{status:401});
+    const supabaseUrl=(Deno.env.get('SUPABASE_URL')??'').replace(/\/+$/,'');
+    if(!token||!supabaseUrl) return new Response('bot_not_configured',{status:503});
+    try{
+      const result=await tg(token,'setWebhook',{
+        url:supabaseUrl+'/functions/v1/moderation-bot',
+        secret_token:expected,
+        allowed_updates:['message','callback_query'],
+      });
+      return new Response(JSON.stringify({ok:true,result}),{status:200,headers:{'content-type':'application/json'}});
+    }catch(error){
+      return new Response(JSON.stringify({ok:false,error:String((error as Error)?.message??error)}),{status:502,headers:{'content-type':'application/json'}});
+    }
+  }
+
+  const supplied=req.headers.get('x-telegram-bot-api-secret-token')??'';
+  if(expected.length<32||!safeEqual(expected,supplied)) return new Response('unauthorized',{status:401});
   if(!token||!/^\d{5,20}$/.test(adminId)) return new Response('bot_not_configured',{status:503});
 
   const update=await req.json().catch(()=>null);

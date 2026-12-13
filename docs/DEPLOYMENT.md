@@ -16,7 +16,7 @@ Nothing here requires a paid plan. Do **not** upgrade anything unless you decide
 4. Storage: the migration creates the private bucket `proposal-media`. Leave it **private**.
 5. Edge Functions: the GitHub Actions deploy workflow deploys all functions, including `moderation-bot`. The Telegram webhook verifies both Telegram's secret header and your numeric admin ID.
 6. Secrets: set `SITE_URL`, `CLEANUP_SECRET`, and optionally `ALLOWED_ORIGINS` / `RATE_LIMIT_SALT` as before. For moderation, also set `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ADMIN_ID`, and `TELEGRAM_WEBHOOK_SECRET` in Supabase Edge Function Secrets. Never commit these values.
-7. After setting the three Telegram secrets, register the webhook once using Telegram's `setWebhook` method with URL `https://<project-ref>.supabase.co/functions/v1/moderation-bot` and `secret_token` equal to your `TELEGRAM_WEBHOOK_SECRET`. Open your bot chat, send `/start`, and use `/pending` to revisit open reports.
+7. After setting the three Telegram secrets, register the webhook once from Termux: `curl -X POST 'https://<project-ref>.supabase.co/functions/v1/moderation-bot/setup' -H 'x-telegram-setup-secret: <same TELEGRAM_WEBHOOK_SECRET>'`. This keeps the bot token out of your command and browser history. Then open your bot chat, send `/start`, and use `/pending` to revisit open reports.
 
 ## 2. Cloudflare Pages (free)
 
