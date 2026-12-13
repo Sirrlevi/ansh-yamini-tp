@@ -31,8 +31,8 @@ export function Templates() {
       </section>
       <div className="template-gallery">
         {TEMPLATE_PRESETS.map((template, index) => (
-          <article key={template.id} className="template-option">
-            <div className="template-option__visual" style={{ '--template-accent': template.accent } as React.CSSProperties}>
+          <article key={template.id} className="template-option" data-visual-style={template.visualStyle}>
+            <div className="template-option__visual" data-visual-style={template.visualStyle} style={{ '--template-accent': template.accent } as React.CSSProperties}>
               <img src={template.image} alt="" loading="lazy" />
               <span className="template-option__number">{String(index + 1).padStart(2, '0')}</span>
               <span className="template-option__mood">{template.mood}</span>
