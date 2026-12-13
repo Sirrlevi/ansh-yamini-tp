@@ -101,6 +101,9 @@ export type MascotVariantKey = (typeof MASCOT_VARIANTS)[number];
 
 export const TRANSITIONS = ['slide', 'fade', 'scale', 'soft', 'none'] as const;
 
+export const VISUAL_STYLES = ['classic', 'editorial', 'cinematic', 'playful', 'minimal', 'dreamy', 'botanical', 'scrapbook'] as const;
+export type ProposalVisualStyle = (typeof VISUAL_STYLES)[number];
+
 export const ColorsSchema = z
   .object({
     primary: hex,
@@ -187,6 +190,8 @@ export const ConfigSchema = z
   .object({
     version: z.literal(1),
     templateKey: z.literal(TEMPLATE_KEY),
+    // Defaults keep previously saved drafts and published snapshots compatible.
+    visualStyle: z.enum(VISUAL_STYLES).default('classic'),
     names: z
       .object({
         proposedBy: requiredText(40),
@@ -303,6 +308,7 @@ export function defaultConfig(names?: Partial<ProposalConfig['names']>): Proposa
   return {
     version: 1,
     templateKey: TEMPLATE_KEY,
+    visualStyle: 'classic',
     names: {
       proposedBy: names?.proposedBy ?? 'Me',
       recipient: names?.recipient ?? 'You',
