@@ -280,5 +280,5 @@ select pg_temp.check_that('service role retains required backend table access',
   and has_table_privilege('service_role', 'public.storage_delete_queue', 'SELECT')
   and has_table_privilege('service_role', 'public.user_blocks', 'SELECT'));
 
-do $ begin raise notice '== % checks passed ==', (select count(*) filter (where ok) from t_results); end $;
+do $$ begin raise notice '== % checks passed ==', (select count(*) filter (where ok) from t_results); end $$;
 rollback;
