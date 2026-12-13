@@ -481,8 +481,8 @@ export function initClassicStory(cfg, env = {}) {
       meter.textContent = `${Math.round(portion * 100)}%`;
       if (portion < 1) requestAnimationFrame(tick);
       else {
-        meter.textContent = '0%';
-        copy.textContent = 'A yes, a maybe, or a no are all okay. Take your time.';
+        meter.textContent = '100%';
+        copy.textContent = 'That is how much care went into this note. Your answer is still entirely yours.';
         const box = meter.getBoundingClientRect();
         burst(box.left + box.width / 2, box.top + box.height / 2, 12, ['♡', '✦', '🩷']);
         chime();
