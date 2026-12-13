@@ -176,7 +176,7 @@ export function renderClassicMarkup(cfg: ProposalConfig, resolveImage: ResolveIm
     <section class="slide slide-meter" aria-labelledby="meterTitle">
       <p class="eyebrow">${esc(c.meter.eyebrow)}</p>
       ${title('meterTitle', c.meter.heading, c.meter.emphasis, true)}
-      <div class="meter" id="meter" aria-live="polite">0%</div>
+      <div class="meter" id="meter" aria-live="polite" aria-label="The care behind this note">♡</div>
       <p class="meter-copy" id="meterCopy">${fmt(c.meter.body)}</p>
       <button class="button button-primary" id="measure" type="button">A little reassurance <span aria-hidden="true">♡</span></button>
       <button class="button button-light" id="goToProposal" type="button">Take me to the question <span aria-hidden="true">→</span></button>
