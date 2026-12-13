@@ -145,7 +145,7 @@ export function InteractiveMascot({
     timersRef.current.push(setTimeout(() => {
       setParticles((current) => current.filter((particle) => !ids.has(particle.id)));
     }, 1750));
-  }, [isReducedMotion]);
+  }, [isReducedMotion, skin.shape]);
 
   const react = useCallback((
     kind: string,

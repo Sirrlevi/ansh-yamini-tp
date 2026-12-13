@@ -23,6 +23,7 @@ const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
   root.dataset.shape = skin.shape;
   root.dataset.animation = settings.animation === 'still' ? 'still' : settings.animation === 'calm' ? 'calm' : 'lively';
   root.dataset.mood = 'idle';
+  root.dataset.state = 'IDLE';
 
   const bubble = document.createElement('div');
   bubble.className = 'ym-static-mascot__bubble';
@@ -110,6 +111,7 @@ const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
   };
   const setMood = (mood, text) => {
     root.dataset.mood = mood;
+    root.dataset.state = mood === 'idle' ? 'IDLE' : 'INTERACTIVE';
     // Keep the shared spin/thinking presets off in fallback mode too.
     avatar?.update({ state: 'idle', mood: 'neutral' });
     if (text) say(text);
