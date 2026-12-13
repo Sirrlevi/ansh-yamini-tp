@@ -48,6 +48,8 @@ await page.getByRole('button', { name: 'Preview' }).click();
 const frame = page.frameLocator('iframe.preview-frame');
 await frame.getByText('Designed & built by Neeraj.').first().waitFor({ timeout: 8000 });
 ok('preview iframe renders story with credit', true);
+await frame.locator('html[data-proposal-style]').waitFor();
+ok('preview has a resolved visual style', await frame.locator('html').getAttribute('data-proposal-style') === 'classic');
 await frame.getByText('Meera').first().waitFor({ timeout: 10000 }); ok('preview shows entered recipient', await frame.locator('body').textContent().then((t) => t.includes('Meera')));
 await page.getByRole('button', { name: 'Edit' }).click();
 // sections
