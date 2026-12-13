@@ -36,6 +36,7 @@ export function Templates() {
               <img src={template.image} alt="" loading="lazy" />
               <span className="template-option__number">{String(index + 1).padStart(2, '0')}</span>
               <span className="template-option__mood">{template.mood}</span>
+              <span className="template-option__style">{template.visualStyle}</span>
             </div>
             <div className="template-option__body">
               <h2>{template.name}</h2>
