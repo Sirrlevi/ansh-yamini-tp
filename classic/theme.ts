@@ -71,6 +71,7 @@ export function applyTheme(cfg: ProposalConfig, resolveImage: (ref: ImageRef) =>
     root.style.setProperty(key, value);
   }
   root.dataset.themePreset = cfg.theme.preset;
+  root.dataset.proposalStyle = cfg.visualStyle ?? 'classic';
   if (!doc.getElementById('proposal-fonts')) {
     const link = doc.createElement('link');
     link.id = 'proposal-fonts';
