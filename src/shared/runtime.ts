@@ -45,14 +45,26 @@ export async function renderStory(
   initClassicStory(cfg, { songs: opts.songs, mode: opts.mode });
   await mountMascot(cfg.mascot);
   if (opts.mode === 'public') {
-    const footer = document.createElement('div');
+    const footer = document.createElement('footer');
     footer.className = 'public-report-footer';
-    const link = document.createElement('a');
-    link.className = 'public-report-link';
-    link.href = '/report?link=' + encodeURIComponent(location.href);
-    link.textContent = 'Report this link';
-    link.rel = 'nofollow';
-    footer.append(link);
+    const credit = document.createElement('p');
+    credit.className = 'public-maker-credit';
+    credit.append(document.createTextNode('Made with care using '));
+    const maker = document.createElement('a');
+    maker.href = location.origin + '/';
+    maker.textContent = 'Little Proposal Studio';
+    maker.rel = 'home';
+    credit.append(maker);
+    const invitation = document.createElement('a');
+    invitation.className = 'public-maker-cta';
+    invitation.href = location.origin + '/signup';
+    invitation.textContent = 'Create your own proposal';
+    const report = document.createElement('a');
+    report.className = 'public-report-link';
+    report.href = location.origin + '/report?link=' + encodeURIComponent(location.href);
+    report.textContent = 'Report this link';
+    report.rel = 'nofollow';
+    footer.append(credit, invitation, report);
     root.append(footer);
   }
 }
