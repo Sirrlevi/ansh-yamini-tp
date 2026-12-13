@@ -334,7 +334,7 @@ export function InteractiveMascot({
           0: { type: 'hello', message: 'the little note begins ♡' },
           1: { type: 'love', message: 'i wanted you to know something' },
           2: { type: 'blush', message: 'you are making me blush too' },
-          3: { type: 'curious', message: 'a little letter... what could it be?' },
+          3: { type: 'cry', message: 'a whole lot of love in one tiny letter… happy tears ♡' },
           4: { type: 'laugh', message: 'quick, catch a little sparkle!' },
           5: { type: 'surprise', message: 'ooh, what is hiding underneath?' },
           6: { type: 'gallery', message: 'tiny sticker appreciation club' },
