@@ -156,3 +156,19 @@
   .ym-mascot-fixed .ym-mascot-character-motion,
   .ym-static-mascot .ym-static-mascot__character-motion { animation: none !important; transition: none !important; }
 }
+
+/* Context-aware personality reactions for React and the no-React fallback. */
+.ym-static-mascot__emote{position:absolute;z-index:11;top:-5px;left:48%;display:grid;min-width:29px;min-height:29px;place-items:center;border:1px solid rgba(236,210,224,.78);border-radius:50%;background:rgba(255,253,255,.96);box-shadow:0 4px 12px rgba(67,44,60,.12);color:#a75c7c;font:700 17px/1 system-ui,sans-serif;pointer-events:none;animation:ym-emote-arrive .28s ease-out both}
+.ym-static-mascot__emote[hidden]{display:none}
+.ym-mascot-fixed[data-state="INTERACTIVE"][data-mood="laughing"] .ym-mascot-character-motion,.ym-static-mascot[data-state="INTERACTIVE"][data-mood="laughing"] .ym-static-mascot__character-motion{animation:ym-mood-laugh .72s ease-in-out 2}
+.ym-mascot-fixed[data-state="INTERACTIVE"][data-mood="crying"] .ym-mascot-character-motion,.ym-static-mascot[data-state="INTERACTIVE"][data-mood="crying"] .ym-static-mascot__character-motion{animation:ym-mood-cry .9s ease-in-out 2}
+.ym-mascot-fixed[data-state="INTERACTIVE"][data-mood="blushing"] .ym-mascot-character-motion,.ym-static-mascot[data-state="INTERACTIVE"][data-mood="blushing"] .ym-static-mascot__character-motion{animation:ym-mood-blush .68s ease-in-out 2}
+.ym-mascot-fixed[data-state="INTERACTIVE"][data-mood="surprised"] .ym-mascot-character-motion,.ym-static-mascot[data-state="INTERACTIVE"][data-mood="surprised"] .ym-static-mascot__character-motion{animation:ym-mood-surprise .65s ease-out 2}
+.ym-mascot-fixed[data-state="INTERACTIVE"][data-mood="dancing"] .ym-mascot-character-motion,.ym-static-mascot[data-state="INTERACTIVE"][data-mood="dancing"] .ym-static-mascot__character-motion{animation:ym-mood-dance .84s ease-in-out 2}
+@keyframes ym-emote-arrive{from{opacity:0;transform:translateY(5px) scale(.7)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes ym-mood-laugh{0%,100%{transform:translateY(0) scale(1)}22%{transform:translateY(-7px) rotate(-4deg) scale(1.04)}48%{transform:translateY(1px) rotate(3deg) scale(.97)}72%{transform:translateY(-4px) rotate(-2deg)}}
+@keyframes ym-mood-cry{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(2px) rotate(-3deg)}65%{transform:translateY(1px) rotate(3deg)}}
+@keyframes ym-mood-blush{0%,100%{transform:rotate(0) scale(1)}35%{transform:rotate(-5deg) scale(1.04)}70%{transform:rotate(4deg) scale(1.02)}}
+@keyframes ym-mood-surprise{0%,100%{transform:scale(1)}45%{transform:translateY(-5px) scale(1.12)}72%{transform:translateY(1px) scale(.97)}}
+@keyframes ym-mood-dance{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-4px) rotate(-5deg)}50%{transform:translateX(4px) rotate(5deg)}75%{transform:translateX(-3px) rotate(-3deg)}}
+@media(prefers-reduced-motion:reduce){.ym-static-mascot__emote{animation:none!important}.ym-mascot-fixed[data-state="INTERACTIVE"] .ym-mascot-character-motion,.ym-static-mascot[data-state="INTERACTIVE"] .ym-static-mascot__character-motion{animation:none!important}}
