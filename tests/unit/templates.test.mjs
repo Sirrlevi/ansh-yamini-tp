@@ -6,7 +6,8 @@ const config = await importTs('supabase/functions/_shared/config.ts');
 const templates = await importTs('src/platform/templatePresets.ts');
 
 test('every curated template produces a valid editable proposal config', () => {
-  assert.equal(templates.TEMPLATE_PRESETS.length, 6);
+  assert.equal(templates.TEMPLATE_PRESETS.length, 8);
+  assert.equal(new Set(templates.TEMPLATE_PRESETS.map((item) => item.visualStyle)).size, 8, 'each template has its own visual style');
   for (const template of templates.TEMPLATE_PRESETS) {
     const value = templates.createTemplateConfig(template.id);
     assert.deepEqual(config.validateConfig(value), [], template.id);
