@@ -1,6 +1,6 @@
 // Private Telegram moderation webhook. Every message and callback is checked against one numeric admin ID.
 import { adminClient } from '../_shared/http.ts';
-import { safeEqual } from '../_shared/token.ts';
+import { extractToken, safeEqual, sha256Hex } from '../_shared/token.ts';
 import { cleanupProposal, drainStorageQueue } from '../_shared/cleanup.ts';
 
 declare const Deno: { env: { get(name: string): string | undefined } };
@@ -8,7 +8,7 @@ declare const Deno: { env: { get(name: string): string | undefined } };
 type Admin = ReturnType<typeof adminClient>;
 type Context = {
   report: {
-    id: number; proposal_id: string | null; reported_user_id: string | null;
+    id: number; proposal_id: string | null; reported_user_id: string | null; reported_url: string | null;
     reason: string; details: string; reporter_contact: string | null;
     status: string; notification_status: string; created_at: string;
   };
@@ -38,7 +38,7 @@ const send = (token:string,chatId:string|number,text:string,extra:Record<string,
 
 async function context(admin:Admin,id:number):Promise<Context>{
   const {data:r,error}=await admin.from('abuse_reports')
-    .select('id,proposal_id,reported_user_id,reason,details,reporter_contact,status,notification_status,created_at')
+    .select('id,proposal_id,reported_user_id,reported_url,reason,details,reporter_contact,status,notification_status,created_at')
     .eq('id',id).maybeSingle();
   if(error || !r) throw new Error('Report not found.');
   let proposal:Context['proposal']=null;
@@ -46,6 +46,16 @@ async function context(admin:Admin,id:number):Promise<Context>{
     const {data:p}=await admin.from('proposals')
       .select('id,owner_id,title,template_key,status,expires_at').eq('id',r.proposal_id).maybeSingle();
     proposal=p as Context['proposal'];
+  }
+  // Some older reports were saved without a proposal_id. Resolve them from the privately stored URL.
+  if(!proposal && r.reported_url){
+    const token=extractToken(r.reported_url);
+    if(token){
+      const {data:p}=await admin.from('proposals')
+        .select('id,owner_id,title,template_key,status,expires_at')
+        .eq('share_token_hash',await sha256Hex(token)).maybeSingle();
+      proposal=p as Context['proposal'];
+    }
   }
   const ownerId=(r.reported_user_id ?? proposal?.owner_id ?? null) as string|null;
   let ownerName='', ownerEmail='', blocked=false;
@@ -60,16 +70,23 @@ async function context(admin:Admin,id:number):Promise<Context>{
 function card(c:Context):string{
   const r=c.report,p=c.proposal;
   return [
-    '<b>Report #'+r.id+'</b> · '+esc(r.status),
+    '<b>🚨 ABUSE REPORT #'+r.id+'</b> · <b>'+esc(r.status.toUpperCase())+'</b>',
+    '',
+    '<b>REPORTED URL</b>',
+    r.reported_url ? '<a href="'+esc(r.reported_url)+'">Open reported URL</a>\n<code>'+esc(r.reported_url)+'</code>' : '<i>Not captured on this older report</i>',
+    '',
+    '<b>REPORT DETAILS</b>',
     '<b>Reason:</b> '+esc(labels[r.reason]??r.reason),
     '<b>Submitted:</b> '+esc(r.created_at),
     '<b>Reporter contact:</b> '+esc(r.reporter_contact||'Not provided'),
-    '<b>Details:</b> '+esc(r.details||'No extra details'),
+    '<b>Additional details:</b> '+esc(r.details||'No extra details'),
+    '',
+    '<b>CREATOR / PROPOSAL</b>',
     '<b>Creator:</b> '+esc(c.ownerName||'Unknown'),
     '<b>Creator email:</b> '+esc(c.ownerEmail||'Unavailable'),
     '<b>Creator ID:</b> '+esc(c.ownerId||'Not matched'),
-    '<b>Proposal:</b> '+esc(p?.title||(r.proposal_id?'Deleted / unavailable':'No matching proposal')),
-    '<b>Proposal ID:</b> '+esc(r.proposal_id||'Unavailable'),
+    '<b>Proposal:</b> '+esc(p?.title||((r.proposal_id)?'Deleted / unavailable':'No matching proposal')),
+    '<b>Proposal ID:</b> '+esc(p?.id||r.proposal_id||'Unavailable'),
     '<b>Template / status:</b> '+esc(p?(p.template_key+' / '+p.status):'Unavailable'),
     '<b>Creator block:</b> '+(c.blocked?'Active':'Not blocked'),
     '<b>Telegram delivery:</b> '+esc(r.notification_status),
@@ -77,14 +94,21 @@ function card(c:Context):string{
 }
 function buttons(id:number,c:Context){
   const rows:Record<string,unknown>[][]=[
-    [{text:'👤 Full details',callback_data:'info:'+id}],
-    [{text:'🟡 Reviewing',callback_data:'status:reviewing:'+id},{text:'✅ Resolve',callback_data:'status:resolved:'+id}],
-    [{text:'Dismiss',callback_data:'status:dismissed:'+id}],
+    [{text:'📋 Full details',callback_data:'info:'+id}],
   ];
-  if(c.proposal) rows.push([
-    {text:'Revoke link',callback_data:'confirm:revoke:'+id},
-    {text:'Delete link',callback_data:'confirm:delete:'+id},
+  if(c.report.reported_url) rows.push([{text:'↗ Open reported URL',url:c.report.reported_url}]);
+  if(c.proposal){
+    if(c.proposal.status==='published') rows.push([
+      {text:'⛔ Revoke URL',callback_data:'confirm:revoke:'+id},
+      {text:'🗑 Delete proposal',callback_data:'confirm:delete:'+id},
+    ]);
+    else rows.push([{text:'🗑 Delete proposal',callback_data:'confirm:delete:'+id}]);
+  }
+  rows.push([
+    {text:'🟡 Reviewing',callback_data:'status:reviewing:'+id},
+    {text:'✅ Resolve',callback_data:'status:resolved:'+id},
   ]);
+  rows.push([{text:'Dismiss',callback_data:'status:dismissed:'+id}]);
   if(c.ownerId) rows.push([{text:c.blocked?'Unblock creator':'Block creator',callback_data:'confirm:'+(c.blocked?'unblock':'block')+':'+id}]);
   return {inline_keyboard:rows};
 }
@@ -189,7 +213,7 @@ Deno.serve(async(req)=>{
   if(message?.from&&String(message.from.id)===adminId&&typeof message.text==='string'){
     const command=message.text.trim().split(/\s+/)[0].split('@')[0];
     if(command==='/start'||command==='/help'){
-      await send(token,message.chat.id,'<b>Moderation bot connected.</b>\nUse /pending to list open reports. Destructive actions always require confirmation.',{parse_mode:'HTML'});
+      await send(token,message.chat.id,'<b>Moderation bot connected.</b>\nUse /pending to list open reports or /report 123 to open a specific report. Destructive actions always require confirmation.',{parse_mode:'HTML'});
     }else if(command==='/pending'){
       const {data,error}=await admin.from('abuse_reports').select('id')
         .in('status',['pending','reviewing']).order('created_at',{ascending:false}).limit(10);
@@ -197,7 +221,14 @@ Deno.serve(async(req)=>{
       else if(!data?.length) await send(token,message.chat.id,'No pending reports.');
       else for(const row of data){
         const c=await context(admin,Number(row.id));
-        await send(token,message.chat.id,card(c),{parse_mode:'HTML',reply_markup:buttons(c.report.id,c)});
+        await send(token,message.chat.id,card(c),{parse_mode:'HTML',disable_web_page_preview:true,reply_markup:buttons(c.report.id,c)});
+      }
+    }else if(command==='/report'){
+      const id=Number(message.text.trim().split(/\s+/)[1]);
+      if(!Number.isSafeInteger(id)||id<1) await send(token,message.chat.id,'Usage: /report 123');
+      else{
+        const c=await context(admin,id);
+        await send(token,message.chat.id,card(c),{parse_mode:'HTML',disable_web_page_preview:true,reply_markup:buttons(c.report.id,c)});
       }
     }
     return ok();
@@ -225,7 +256,7 @@ Deno.serve(async(req)=>{
       if((confirm[1]==='revoke'||confirm[1]==='delete')&&!c.proposal) throw new Error('No proposal is attached.');
       if((confirm[1]==='block'||confirm[1]==='unblock')&&!c.ownerId) throw new Error('No creator account is attached.');
       await tg(token,'editMessageReplyMarkup',{chat_id:chat,message_id:msg,reply_markup:{inline_keyboard:[
-        [{text:'⚠️ Confirm '+confirm[1],callback_data:'do:'+confirm[1]+':'+id}],
+        [{text:'⚠️ Confirm '+(confirm[1]==='revoke'?'Revoke URL':confirm[1]==='delete'?'Delete proposal':confirm[1]==='block'?'Block creator':'Unblock creator'),callback_data:'do:'+confirm[1]+':'+id}],
         [{text:'Cancel',callback_data:'cancel:'+id}],
       ]}});
     }else if(cancel){
