@@ -1,5 +1,5 @@
 // Private Telegram moderation webhook. Every message and callback is checked against one numeric admin ID.
-import { adminClient } from '../_shared/http.ts';
+import { adminClient, readJson } from '../_shared/http.ts';
 import { extractToken, safeEqual, sha256Hex } from '../_shared/token.ts';
 import { cleanupProposal, drainStorageQueue } from '../_shared/cleanup.ts';
 
