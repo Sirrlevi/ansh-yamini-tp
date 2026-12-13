@@ -113,9 +113,10 @@ const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
   const moodFor = {
     hello: 'wave', tap: 'love', love: 'love', success: 'celebrate',
     thinking: 'thinking', sleepy: 'sleepy', wave: 'wave', curious: 'curious',
-    shy: 'blushing', blush: 'blushing', notes: 'blushing', gallery: 'curious',
-    game: 'laughing', laugh: 'laughing', cry: 'crying', surprise: 'surprised',
-    dance: 'dancing', music: 'dancing', cute: 'happy'
+    shy: 'blushing', blush: 'blushing', blushing: 'blushing', notes: 'blushing', gallery: 'curious',
+    game: 'laughing', laugh: 'laughing', laughing: 'laughing', cry: 'crying', crying: 'crying',
+    surprise: 'surprised', surprised: 'surprised', dance: 'dancing', dancing: 'dancing',
+    music: 'dancing', cute: 'happy'
   };
   const moodSymbols = {
     wave: '👋', love: '💗', celebrate: '✨', thinking: '💭',
