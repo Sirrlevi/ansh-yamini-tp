@@ -206,7 +206,7 @@ Deno.serve(async(req)=>{
   if(expected.length<32||!safeEqual(expected,supplied)) return new Response('unauthorized',{status:401});
   if(!token||!/^\d{5,20}$/.test(adminId)) return new Response('bot_not_configured',{status:503});
 
-  const update=await req.json().catch(()=>null);
+  const update=await readJson(req, 64 * 1024);
   if(!update||typeof update!=='object') return ok();
   const admin=adminClient();
   const message=update.message;
