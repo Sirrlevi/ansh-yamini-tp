@@ -35,7 +35,7 @@ ok('empty state', await page.getByText('No proposals yet').isVisible());
 await page.getByRole('button', { name: '+ New proposal' }).click();
 await page.waitForURL(/\/templates/);
 ok('new proposal opens template gallery', await page.getByRole('heading', { name: 'Choose your story.' }).isVisible());
-ok('six starter templates are available', await page.locator('.template-option').count() === 6);
+ok('eight starter templates are available', await page.locator('.template-option').count() === 8);
 await page.getByRole('button', { name: 'Use this template' }).first().click();
 await page.waitForURL(/\/editor\//);
 ok('selected template creates and opens an editor', true);
