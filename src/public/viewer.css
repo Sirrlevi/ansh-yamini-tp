@@ -21,3 +21,9 @@
 .public-maker-cta:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(83,42,60,.16)}
 .public-report-link{color:var(--muted,#796b73);font-size:.76rem;text-decoration:underline;text-underline-offset:3px}
 @media(prefers-reduced-motion:reduce){.public-maker-cta{transition:none}}
+
+.slide-maker-credit{
+  background:radial-gradient(ellipse at 50% 36%,color-mix(in srgb,var(--rose-light,#f2dce4) 38%,var(--cream,#fff9f6)),var(--cream,#fff9f6) 72%)!important;
+}
+.slide-maker-credit .public-report-footer{margin:0 auto;width:min(100% - 32px,620px)}
+.public-maker-kicker{margin:0;color:var(--rose-deep,#98516a);font-size:.64rem;font-weight:700;letter-spacing:.2em}
