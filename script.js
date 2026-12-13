@@ -478,7 +478,7 @@ export function initClassicStory(cfg, env = {}) {
     const duration = reducedMotion ? 150 : 850;
     function tick(now) {
       const portion = Math.min(1, (now - startTime) / duration);
-      meter.textContent = `${Math.round((1 - portion) * 100)}%`;
+      meter.textContent = `${Math.round(portion * 100)}%`;
       if (portion < 1) requestAnimationFrame(tick);
       else {
         meter.textContent = '0%';
