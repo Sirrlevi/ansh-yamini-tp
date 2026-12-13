@@ -255,5 +255,30 @@ delete from auth.users where id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
 select pg_temp.check_that('account deletion cascades (profile and proposals removed)',
   (select count(*) from public.proposals where owner_id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb') = 0
   and (select count(*) from public.profiles where id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb') = 0);
-do $$ begin raise notice '== % checks passed ==', (select count(*) filter (where ok) from t_results); end $$;
+-- Backend-only operational tables: browser roles must have no SQL access at all.
+select pg_temp.act_as('anon');
+select pg_temp.check_that('anon cannot query moderation or operational tables',
+  pg_temp.sqlstate_of('select * from public.abuse_reports') = '42501'
+  and pg_temp.sqlstate_of('select * from public.cleanup_runs') = '42501'
+  and pg_temp.sqlstate_of('select * from public.rate_events') = '42501'
+  and pg_temp.sqlstate_of('select * from public.storage_delete_queue') = '42501'
+  and pg_temp.sqlstate_of('select * from public.user_blocks') = '42501');
+
+select pg_temp.act_as('authenticated', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
+select pg_temp.check_that('authenticated users cannot query moderation or operational tables',
+  pg_temp.sqlstate_of('select * from public.abuse_reports') = '42501'
+  and pg_temp.sqlstate_of('select * from public.cleanup_runs') = '42501'
+  and pg_temp.sqlstate_of('select * from public.rate_events') = '42501'
+  and pg_temp.sqlstate_of('select * from public.storage_delete_queue') = '42501'
+  and pg_temp.sqlstate_of('select * from public.user_blocks') = '42501');
+
+select pg_temp.act_as('service_role');
+select pg_temp.check_that('service role retains required backend table access',
+  has_table_privilege('service_role', 'public.abuse_reports', 'SELECT')
+  and has_table_privilege('service_role', 'public.cleanup_runs', 'SELECT')
+  and has_table_privilege('service_role', 'public.rate_events', 'SELECT')
+  and has_table_privilege('service_role', 'public.storage_delete_queue', 'SELECT')
+  and has_table_privilege('service_role', 'public.user_blocks', 'SELECT'));
+
+do $ begin raise notice '== % checks passed ==', (select count(*) filter (where ok) from t_results); end $;
 rollback;
