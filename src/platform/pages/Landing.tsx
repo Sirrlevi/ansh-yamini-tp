@@ -20,7 +20,7 @@ export function Landing() {
       <section aria-labelledby="how">
         <h2 id="how" className="section-title">How it works</h2>
         <ol className="steps">
-          <li><span>1</span><h3>Customise</h3><p>Names, words, colours, fonts, photos, music and the little bear mascot.</p></li>
+          <li><span>1</span><h3>Customise</h3><p>Names, words, colours, fonts, photos, music and the a little character with its own personality.</p></li>
           <li><span>2</span><h3>Preview</h3><p>See it exactly as they will, on a phone-sized screen, before anything is shared.</p></li>
           <li><span>3</span><h3>Share &amp; expire</h3><p>Publish a private link. You choose 1, 3, 6, 12 or 24 hours. You can revoke it any time.</p></li>
         </ol>
