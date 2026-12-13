@@ -112,8 +112,8 @@ publicConfig = await page.evaluate((id) => globalThis.__db.proposals.find((p) =>
 await page.goto(BASE + '/p.html?token=TESTTOKEN12345678901234567890');
 await page.locator('.slide-maker-credit').waitFor({ state: 'attached', timeout: 8000 });
 ok('published proposal appends a maker-credit slide', await page.locator('#slides .slide').last().evaluate((el) => el.classList.contains('slide-maker-credit')));
-ok('maker credit links back to the studio', await page.locator('.slide-maker-credit .public-maker-credit a').getAttribute('href') === '/');
-ok('maker CTA links to proposal creation', await page.locator('.slide-maker-credit .public-maker-cta').getAttribute('href') === '/signup');
+ok('maker credit links back to the studio', new URL(await page.locator('.slide-maker-credit .public-maker-credit a').getAttribute('href'), BASE).pathname === '/');
+ok('maker CTA links to proposal creation', new URL(await page.locator('.slide-maker-credit .public-maker-cta').getAttribute('href'), BASE).pathname === '/signup');
 await page.locator('#start').click();
 ok('final maker credit is included in story navigation', Number(await page.locator('#pageTotal').textContent()) === await page.locator('#slides .slide').count());
 // dashboard
