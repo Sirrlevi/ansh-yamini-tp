@@ -1,8 +1,9 @@
 import { useRef, useState, type ReactNode } from 'react';
 import {
-  BUILTIN_IMAGES, FIXED_SECTIONS, FONT_CHOICES, LIMITS, MASCOT_VARIANTS, THEME_COLORS, THEME_PRESETS, TRANSITIONS,
+  BUILTIN_IMAGES, FIXED_SECTIONS, FONT_CHOICES, LIMITS, THEME_COLORS, THEME_PRESETS, TRANSITIONS,
   contrastRatio, resolveSectionOrder, type ProposalConfig,
 } from '../../../supabase/functions/_shared/config.ts';
+import { MASCOT_PICKER_CHOICES, getCanonicalMascotVariant, getMascotPreviewDataUrl } from '../../../mascot-react/bot-avatars.ts';
 import { uploadAsset, type AssetRow } from '../api.ts';
 import { Button, ColorInput, Notice, Select, TextArea, TextInput, Toggle, useToast } from '../ui.tsx';
 
@@ -351,18 +352,60 @@ export function MusicPanel({ cfg, update, media }: PanelProps & { media: MediaPr
 }
 
 /* ------------------------------ Mascot ------------------------------ */
+import { useRef, useState, type ReactNode } from 'react';
+import {
+  BUILTIN_IMAGES, FIXED_SECTIONS, FONT_CHOICES, LIMITS, THEME_COLORS, THEME_PRESETS, TRANSITIONS,
+  contrastRatio, resolveSectionOrder, type ProposalConfig,
+} from '../../../supabase/functions/_shared/config.ts';
+import { MASCOT_PICKER_CHOICES, getCanonicalMascotVariant, getMascotPreviewDataUrl } from '../../../mascot-react/bot-avatars.ts';
+import { uploadAsset, type AssetRow } from '../api.ts';
+import { Button, ColorInput, Notice, Select, TextArea, TextInput, Toggle, useToast } from '../ui.tsx';
+
+export type Update = (fn: (d: ProposalConfig) => void) => void;
+export interface PanelProps { cfg: ProposalConfig; update: Update }
+export interface MediaProps { userId: string; proposalId: string; assets: AssetRow[]; urls: Record<string, string>; onAssetAdded: (a: AssetRow) => void; onAssetRemoved: (id: string) => void }
+
+const LABELS: Record<string, string> = {
+  hero: 'Opening', confession: 'Confession', compliments: 'Compliments', letter: 'Letter', game: 'Heart game',
+  scratch: 'Scratch card', gallery: 'Gallery', notes: 'Notes', meter: 'Love meter', finale: 'The …'
+};
+
 export function MascotPanel({ cfg, update }: PanelProps) {
-  const m = cfg.mascot;
-  const names: Record<string, string> = { classic: 'Classic bear', sweetheart: 'Sweetheart', sleepyhead: 'Sleepyhead', heart: 'Heart bear', pink: 'Pink bear', teddy: 'Teddy', minimal: 'Minimal', none: 'No mascot' };
+  const selected = getCanonicalMascotVariant(cfg.mascot.variant);
   return (
     <div className="panel">
-      <Select label="Mascot" value={m.variant} onChange={(e) => update((d) => { d.mascot.variant = e.target.value as typeof d.mascot.variant; })}>
-        {MASCOT_VARIANTS.map((v) => <option key={v} value={v}>{names[v]}</option>)}
-      </Select>
-      <Select label="Side of the screen" value={m.placement} onChange={(e) => update((d) => { d.mascot.placement = e.target.value as 'left' | 'right'; })}>
+      <fieldset className="mascot-picker">
+        <legend>Choose your little bot</legend>
+        <div className="mascot-picker__grid">
+          {MASCOT_PICKER_CHOICES.map((choice) => (
+            <button
+              key={choice.value}
+              type="button"
+              className={selected === choice.value ? 'mascot-picker__choice is-selected' : 'mascot-picker__choice'}
+              aria-pressed={selected === choice.value}
+              onClick={() => update((d) => { d.mascot.variant = choice.value; })}
+            >
+              <img src={getMascotPreviewDataUrl(choice.value)} alt="" aria-hidden="true" />
+              <span>{choice.title}</span>
+              <small>{choice.subtitle}</small>
+            </button>
+          ))}
+          <button
+            type="button"
+            className={cfg.mascot.variant === 'none' ? 'mascot-picker__choice mascot-picker__none is-selected' : 'mascot-picker__choice mascot-picker__none'}
+            aria-pressed={cfg.mascot.variant === 'none'}
+            onClick={() => update((d) => { d.mascot.variant = 'none'; })}
+          >
+            <span className="mascot-picker__none-mark">×</span>
+            <span>No mascot</span>
+            <small>keep it simple</small>
+          </button>
+        </div>
+      </fieldset>
+      <Select label="Side of the screen" value={cfg.mascot.placement} onChange={(e) => update((d) => { d.mascot.placement = e.target.value as 'left' | 'right'; })}>
         <option value="right">Right</option><option value="left">Left</option>
       </Select>
-      <Select label="Movement" value={m.animation} onChange={(e) => update((d) => { d.mascot.animation = e.target.value as typeof d.mascot.animation; })}>
+      <Select label="Movement" value={cfg.mascot.animation} onChange={(e) => update((d) => { d.mascot.animation = e.target.value as typeof d.mascot.animation; })}>
         <option value="lively">Lively</option><option value="calm">Calm</option><option value="still">Still</option>
       </Select>
     </div>

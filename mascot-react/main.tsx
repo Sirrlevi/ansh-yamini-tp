@@ -10,9 +10,11 @@ if (mountNode) {
     <InteractiveMascot
       initiallyVisible
       variant={(settings?.variant ?? 'classic') as MascotVariant}
+      placement={(settings?.placement ?? 'right') as 'left' | 'right'}
       wandering={settings ? settings.animation === 'lively' : true}
       emotes={settings ? settings.animation !== 'still' : true}
-      label="Little white bear mascot"
-    />,
+      still={settings ? settings.animation === 'still' : false}
+      label="A tiny little mascot bot"
+    />
   );
 }
