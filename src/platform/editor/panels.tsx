@@ -352,24 +352,6 @@ export function MusicPanel({ cfg, update, media }: PanelProps & { media: MediaPr
 }
 
 /* ------------------------------ Mascot ------------------------------ */
-import { useRef, useState, type ReactNode } from 'react';
-import {
-  BUILTIN_IMAGES, FIXED_SECTIONS, FONT_CHOICES, LIMITS, THEME_COLORS, THEME_PRESETS, TRANSITIONS,
-  contrastRatio, resolveSectionOrder, type ProposalConfig,
-} from '../../../supabase/functions/_shared/config.ts';
-import { MASCOT_PICKER_CHOICES, getCanonicalMascotVariant, getMascotPreviewDataUrl } from '../../../mascot-react/bot-avatars.ts';
-import { uploadAsset, type AssetRow } from '../api.ts';
-import { Button, ColorInput, Notice, Select, TextArea, TextInput, Toggle, useToast } from '../ui.tsx';
-
-export type Update = (fn: (d: ProposalConfig) => void) => void;
-export interface PanelProps { cfg: ProposalConfig; update: Update }
-export interface MediaProps { userId: string; proposalId: string; assets: AssetRow[]; urls: Record<string, string>; onAssetAdded: (a: AssetRow) => void; onAssetRemoved: (id: string) => void }
-
-const LABELS: Record<string, string> = {
-  hero: 'Opening', confession: 'Confession', compliments: 'Compliments', letter: 'Letter', game: 'Heart game',
-  scratch: 'Scratch card', gallery: 'Gallery', notes: 'Notes', meter: 'Love meter', finale: 'The …'
-};
-
 export function MascotPanel({ cfg, update }: PanelProps) {
   const selected = getCanonicalMascotVariant(cfg.mascot.variant);
   return (
