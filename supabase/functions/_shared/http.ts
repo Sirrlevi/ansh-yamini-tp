@@ -53,10 +53,38 @@ export function preflight(req: Request): Response {
 }
 
 export async function readJson(req: Request, maxBytes = 64 * 1024): Promise<Record<string, unknown> | null> {
-  const text = await req.text();
-  if (text.length > maxBytes) return null;
+  const declaredLength = Number(req.headers.get('content-length'));
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) return null;
+
+  const reader = req.body?.getReader();
+  if (!reader) return null;
+  const chunks: Uint8Array[] = [];
+  let total = 0;
   try {
-    const value = JSON.parse(text);
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return null;
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    const value = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
     return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
   } catch {
     return null;
@@ -74,7 +102,7 @@ export async function requireUser(req: Request, admin: SupabaseClient): Promise<
 /** Stable, non-reversible identifier for rate limiting (never stores raw IPs). */
 export async function clientKey(req: Request): Promise<string> {
   const ip = req.headers.get('cf-connecting-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
-  const data = new TextEncoder().encode(`${ip}|${Deno.env.get('RATE_LIMIT_SALT') ?? 'salt'}`);
+  const data = new TextEncoder().encode(`${ip}|${Deno.env.get('RATE_LIMIT_SALT') ?? env('SUPABASE_SERVICE_ROLE_KEY')}`);
   const digest = await crypto.subtle.digest('SHA-256', data);
   return 'ip:' + [...new Uint8Array(digest)].slice(0, 12).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
