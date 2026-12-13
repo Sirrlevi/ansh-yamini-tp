@@ -30,7 +30,7 @@ export function Landing() {
         <div className="template-section-head">
           <p className="eyebrow">MADE FOR YOUR KIND OF STORY</p>
           <h2 id="tpl" className="section-title">Start with a template.</h2>
-          <p>Six distinct starting points. Every detail stays editable.</p>
+          <p>Eight distinct visual directions. Every detail stays editable.</p>
         </div>
         <div className="landing-template-grid">
           {TEMPLATE_PRESETS.slice(0, 3).map((template) => (
