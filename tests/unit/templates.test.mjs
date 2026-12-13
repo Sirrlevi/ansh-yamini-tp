@@ -12,6 +12,7 @@ test('every curated template produces a valid editable proposal config', () => {
     const value = templates.createTemplateConfig(template.id);
     assert.deepEqual(config.validateConfig(value), [], template.id);
     assert.equal(value.templateKey, config.TEMPLATE_KEY);
+    assert.equal(value.visualStyle, template.visualStyle);
   }
 });
 
