@@ -6,6 +6,7 @@ const page = await ctx.newPage();
 const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
 page.on('console', (m) => { if (m.type() === 'error' && !/fonts\.g|ERR_TUNNEL|ERR_NAME|Failed to load resource/.test(m.text())) errors.push(m.text()); });
 let published = null;
+let publicConfig = null;
 await ctx.route('**/functions/v1/**', async (route) => {
   const url = route.request().url(); const body = route.request().postDataJSON?.() ?? {};
   const json = (status, b) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(b) });
@@ -16,10 +17,7 @@ await ctx.route('**/functions/v1/**', async (route) => {
     return json(200, { id });
   }
   if (url.endsWith('/revoke')) return json(200, { ok: true });
-  if (url.endsWith('/get-proposal')) {
-    const config = await page.evaluate((id) => globalThis.__db.proposals.find((p) => p.id === id)?.draft_config, pid);
-    return config ? json(200, { config }) : json(404, {});
-  }
+  if (url.endsWith('/get-proposal')) return publicConfig ? json(200, { config: publicConfig }) : json(404, {});
   return json(404, {});
 });
 await page.goto(BASE + '/');
@@ -108,6 +106,7 @@ await page.getByText('Your link is live').waitFor();
 ok('publish called with chosen hours', published?.durationHours === 3 && published?.proposalId === pid);
 ok('link shown', await page.locator('.link-box').inputValue() === 'https://x.test/p/TOKEN');
 await page.getByRole('button', { name: 'Done' }).click();
+publicConfig = await page.evaluate((id) => globalThis.__db.proposals.find((p) => p.id === id)?.draft_config, pid);
 // The public proposal is a horizontal, body-scroll-locked story. Its maker credit
 // must be the final slide, not clipped after the story canvas.
 await page.goto(BASE + '/p.html?token=TESTTOKEN12345678901234567890');
