@@ -116,7 +116,7 @@ ok('published proposal appends a maker-credit slide', await page.locator('#slide
 ok('maker credit links back to the studio', await page.locator('.slide-maker-credit .public-maker-credit a').getAttribute('href') === '/');
 ok('maker CTA links to proposal creation', await page.locator('.slide-maker-credit .public-maker-cta').getAttribute('href') === '/signup');
 await page.locator('#start').click();
-ok('maker credit page remains reachable in the story navigation', await page.locator('#pageTotal').textContent().then((n) => Number(n) >= 2));
+ok('final maker credit is included in story navigation', Number(await page.locator('#pageTotal').textContent()) === await page.locator('#slides .slide').count());
 // dashboard
 await page.goto(BASE + '/dashboard');
 ok('dashboard card', await page.getByRole('heading', { name: 'My proposals' }).isVisible());
