@@ -34,6 +34,7 @@ Deno.serve(async (req) => {
 
   const details = typeof body?.details === 'string' ? body.details.trim().slice(0, 1000) : '';
   const contact = typeof body?.contact === 'string' ? body.contact.trim().slice(0, 160) : '';
+  const reportedUrl = SITE_URL() + '/p.html?token=' + encodeURIComponent(token);
   const { data: proposal, error: lookupError } = await admin
     .from('proposals')
     .select('id, owner_id, title, template_key, status, created_at, published_at, expires_at')
@@ -44,6 +45,7 @@ Deno.serve(async (req) => {
   const { data: created, error: insertError } = await admin.from('abuse_reports').insert({
     proposal_id: proposal?.id ?? null,
     reported_user_id: proposal?.owner_id ?? null,
+    reported_url: reportedUrl,
     reason,
     details,
     reporter_hash: who,
@@ -79,33 +81,38 @@ Deno.serve(async (req) => {
       creatorBlocked = !!block;
     }
 
-    const viewUrl = SITE_URL() + '/p.html?token=' + encodeURIComponent(token);
     const lines = [
-      '<b>🚨 New abuse report #' + reportId + '</b>',
-      '<b>Reason:</b> ' + html(reason),
+      '<b>🚨 ABUSE REPORT #' + reportId + '</b>',
+      '<b>Status:</b> Pending',
+      '',
+      '<b>REPORTED URL</b>',
+      '<a href="' + html(reportedUrl) + '">Open reported URL</a>',
+      '<code>' + html(reportedUrl) + '</code>',
+      '',
+      '<b>REPORT DETAILS</b>',
+      '<b>Reason:</b> ' + html(labels[reason] ?? reason),
       '<b>Submitted:</b> ' + html(new Date().toISOString()),
+      '<b>Proposal:</b> ' + html(proposal?.title ?? 'No matching proposal'),
+      '<b>Template / status:</b> ' + html(proposal ? proposal.template_key + ' / ' + proposal.status : 'Not matched to a proposal'),
       '<b>Creator:</b> ' + html(creatorName || 'Unknown'),
       '<b>Creator email:</b> ' + html(creatorEmail || 'Unavailable'),
       '<b>Creator ID:</b> ' + html(proposal?.owner_id ?? 'Not matched'),
-      '<b>Proposal:</b> ' + html(proposal?.title ?? 'No matching proposal'),
-      '<b>Template / status:</b> ' + html(proposal ? proposal.template_key + ' / ' + proposal.status : '—'),
       '<b>Reporter contact:</b> ' + html(contact || 'Not provided'),
-      '<b>Details:</b> ' + html(details || 'No extra details'),
-      '<b>Report status:</b> pending',
+      '<b>Additional details:</b> ' + html(details || 'No extra details'),
     ];
 
     const keyboard: Record<string, unknown>[][] = [];
-    keyboard.push([{ text: '↗ Open reported link', url: viewUrl }]);
-    keyboard.push([{ text: '👤 Creator details', callback_data: 'info:' + reportId }]);
+    keyboard.push([{ text: '↗ Open reported URL', url: reportedUrl }]);
+    keyboard.push([{ text: '📋 Full details', callback_data: 'info:' + reportId }]);
+    if (proposal?.id) keyboard.push([
+      { text: '⛔ Revoke URL', callback_data: 'confirm:revoke:' + reportId },
+      { text: '🗑 Delete proposal', callback_data: 'confirm:delete:' + reportId },
+    ]);
     keyboard.push([
       { text: '🟡 Reviewing', callback_data: 'status:reviewing:' + reportId },
       { text: '✅ Resolve', callback_data: 'status:resolved:' + reportId },
     ]);
     keyboard.push([{ text: 'Dismiss', callback_data: 'status:dismissed:' + reportId }]);
-    if (proposal?.id) keyboard.push([
-      { text: 'Revoke link', callback_data: 'confirm:revoke:' + reportId },
-      { text: 'Delete link', callback_data: 'confirm:delete:' + reportId },
-    ]);
     if (proposal?.owner_id) keyboard.push([{
       text: creatorBlocked ? 'Unblock creator' : 'Block creator',
       callback_data: 'confirm:' + (creatorBlocked ? 'unblock' : 'block') + ':' + reportId,
