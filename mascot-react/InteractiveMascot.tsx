@@ -4,7 +4,6 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { mountAvatar, type MountedAvatar } from 'open-bot-avatar/dom';
 import { fluffy } from 'open-bot-avatar/materials/fluffy';
-import type { AvatarMood, AvatarState } from 'open-bot-avatar';
 import { getMascotSkin } from './bot-avatars.ts';
 
 export type MascotMood =
@@ -77,19 +76,6 @@ const REACTIONS: Record<string, { mood: MascotMood; messages: string[] }> = {
 const pick = <T,>(items: readonly T[]): T =>
   items[Math.floor(Math.random() * items.length)];
 
-function avatarState(mood: MascotMood, state: MascotState): AvatarState {
-  if (mood === 'thinking' || mood === 'curious' || state === 'TRACKING' || state === 'CURIOUS') return 'thinking';
-  if (mood === 'sleepy' || mood === 'shy') return 'waiting';
-  if (mood === 'celebrate' || mood === 'love') return 'done';
-  if (mood === 'happy' || mood === 'wave') return 'working';
-  if (state === 'INTERACTIVE') return 'working';
-  return 'idle';
-}
-
-function avatarMood(mood: MascotMood): AvatarMood {
-  return ['happy', 'love', 'wave', 'celebrate'].includes(mood) ? 'happy' : 'neutral';
-}
-
 export function InteractiveMascot({
   initiallyVisible = true,
   variant = 'classic',
@@ -121,7 +107,7 @@ export function InteractiveMascot({
   const [particles, setParticles] = useState<Particle[]>([]);
   const [emote, setEmote] = useState<{ id: number; symbol: string } | null>(null);
   const [dragging, setDragging] = useState(false);
-  const [wanderOffset, setWanderOffset] = useState(0);
+  const skin = getMascotSkin(variant);
   machineStateRef.current = machineState;
 
   const clearTimer = useCallback((timer: ReturnType<typeof setTimeout> | null) => {
@@ -137,10 +123,18 @@ export function InteractiveMascot({
 
   const spawnHearts = useCallback((amount = 7) => {
     if (isReducedMotion) return;
+    const symbolsByShape: Record<string, string[]> = {
+      puff: ['☁', '·', '✧'],
+      bun: ['♡', '✿', '·'],
+      mimi: ['✦', '·', '⌁'],
+      lovebug: ['♡', '♥', '♡'],
+      twinkle: ['✦', '⋆', '✧']
+    };
+    const symbols = symbolsByShape[skin.shape] ?? symbolsByShape.puff;
     const now = Date.now();
     const next: Particle[] = Array.from({ length: Math.min(amount, 14) }, (_, index) => ({
       id: now + index + Math.floor(Math.random() * 10000),
-      symbol: pick(['♡', '♥', '🩷', '✦']),
+      symbol: pick(symbols),
       x: Math.random() * 100,
       delay: Math.random() * 0.18,
       rotation: Math.random() * 42 - 21,
@@ -384,29 +378,7 @@ export function InteractiveMascot({
   }, [emotes, isReducedMotion, visible]);
 
   useEffect(() => {
-    if (!visible || !wandering || isReducedMotion) return;
-    let cancelled = false;
-    let timer: ReturnType<typeof setTimeout>;
-    const walk = () => {
-      if (cancelled) return;
-      if (machineStateRef.current === 'IDLE') {
-        const direction = Math.random() > 0.5 ? 1 : -1;
-        setWanderOffset(direction * (18 + Math.random() * 30));
-        timer = setTimeout(() => {
-          setWanderOffset(0);
-          timer = setTimeout(walk, 11000 + Math.random() * 14000);
-        }, 1900);
-      } else {
-        timer = setTimeout(walk, 8000 + Math.random() * 7000);
-      }
-    };
-    timer = setTimeout(walk, 8000 + Math.random() * 7000);
-    return () => { cancelled = true; clearTimeout(timer); };
-  }, [isReducedMotion, visible, wandering]);
-
-  useEffect(() => {
     if (!visible) return;
-    const skin = getMascotSkin(variant);
     const host = avatarHostRef.current;
     if (!host) return;
     const avatar = mountAvatar(host, {
@@ -418,6 +390,8 @@ export function InteractiveMascot({
       followPointer: !still,
       reducedMotion: 'system',
       still,
+      state: 'idle',
+      mood: 'neutral',
       label: ''
     });
     avatarRef.current = avatar;
@@ -428,10 +402,9 @@ export function InteractiveMascot({
   }, [still, variant, visible]);
 
   useEffect(() => {
-    avatarRef.current?.update({
-      state: avatarState(mood, machineState),
-      mood: avatarMood(mood)
-    });
+    // Keep the renderer's shared thinking/working/done presets off.
+    // Each silhouette owns its idle loop and tap reaction in CSS.
+    avatarRef.current?.update({ state: 'idle', mood: 'neutral' });
   }, [machineState, mood]);
 
   useEffect(() => {
@@ -471,6 +444,8 @@ export function InteractiveMascot({
       data-state={machineState}
       data-mood={mood}
       data-variant={variant}
+      data-shape={skin.shape}
+      data-animation={still ? 'still' : wandering ? 'lively' : 'calm'}
       data-placement={placement}
       drag={!isReducedMotion}
       dragMomentum={false}
@@ -482,7 +457,7 @@ export function InteractiveMascot({
     >
       <motion.div
         className="ym-mascot-inner"
-        animate={{ x: wanderOffset, scale: dragging ? 1.035 : 1 }}
+        animate={{ scale: dragging ? 1.035 : 1 }}
         transition={{ type: 'spring', stiffness: 90, damping: 16, mass: 1.1 }}
       >
         <AnimatePresence>
@@ -508,7 +483,9 @@ export function InteractiveMascot({
           onClick={handleTap}
           whileTap={{ scale: 0.94 }}
         >
-          <div className="ym-bot-avatar" ref={avatarHostRef} aria-hidden="true" />
+          <span className="ym-mascot-character-motion">
+            <div className="ym-bot-avatar" ref={avatarHostRef} aria-hidden="true" />
+          </span>
         </motion.button>
 
         <AnimatePresence>

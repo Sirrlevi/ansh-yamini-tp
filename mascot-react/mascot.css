@@ -41,6 +41,12 @@
   -webkit-tap-highlight-color: transparent;
 }
 .ym-mascot-button:active { cursor: grabbing; }
+.ym-mascot-character-motion {
+  display: block;
+  width: 100%;
+  transform-origin: 50% 82%;
+  will-change: transform;
+}
 .ym-bot-avatar {
   display: block;
   position: relative;

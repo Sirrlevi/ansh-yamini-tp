@@ -11,7 +11,8 @@
 }
 .ym-static-mascot[data-placement="left"] { right: auto; left: 14px; }
 .ym-static-mascot[hidden], .ym-static-mascot__reopen[hidden] { display: none !important; }
-.ym-static-mascot__inner { position: relative; width: 100%; pointer-events: auto; animation: ym-fallback-float 4s ease-in-out infinite; }
+.ym-static-mascot__inner { position: relative; width: 100%; pointer-events: auto; }
+.ym-static-mascot__character-motion { display: block; width: 100%; transform-origin: 50% 82%; will-change: transform; }
 .ym-static-mascot__button {
   display: block;
   width: 100%;
@@ -92,4 +93,50 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .ym-static-mascot__inner { animation: none !important; }
+}
+
+
+/* Five different movement personalities: no shared spinning or wandering. */
+.ym-mascot-fixed[data-animation="lively"][data-shape="puff"] .ym-mascot-character-motion,
+.ym-static-mascot[data-animation="lively"][data-shape="puff"] .ym-static-mascot__character-motion { animation: ym-puff-float 4.1s ease-in-out infinite; }
+.ym-mascot-fixed[data-animation="lively"][data-shape="bun"] .ym-mascot-character-motion,
+.ym-static-mascot[data-animation="lively"][data-shape="bun"] .ym-static-mascot__character-motion { animation: ym-bun-hop 3.35s cubic-bezier(.28,.72,.3,1) infinite; }
+.ym-mascot-fixed[data-animation="lively"][data-shape="mimi"] .ym-mascot-character-motion,
+.ym-static-mascot[data-animation="lively"][data-shape="mimi"] .ym-static-mascot__character-motion { animation: ym-mimi-sway 4.7s ease-in-out infinite; }
+.ym-mascot-fixed[data-animation="lively"][data-shape="lovebug"] .ym-mascot-character-motion,
+.ym-static-mascot[data-animation="lively"][data-shape="lovebug"] .ym-static-mascot__character-motion { animation: ym-lovebug-beat 2.65s ease-in-out infinite; }
+.ym-mascot-fixed[data-animation="lively"][data-shape="twinkle"] .ym-mascot-character-motion,
+.ym-static-mascot[data-animation="lively"][data-shape="twinkle"] .ym-static-mascot__character-motion { animation: ym-twinkle-glow 3.4s ease-in-out infinite; }
+
+.ym-mascot-fixed[data-animation="calm"] .ym-mascot-character-motion,
+.ym-static-mascot[data-animation="calm"] .ym-static-mascot__character-motion { animation-duration: 7.2s !important; }
+.ym-mascot-fixed[data-animation="still"] .ym-mascot-character-motion,
+.ym-static-mascot[data-animation="still"] .ym-static-mascot__character-motion { animation: none !important; }
+
+/* Tap reactions are different for every shape as well. */
+.ym-mascot-fixed[data-state="INTERACTIVE"][data-shape="puff"] .ym-mascot-character-motion,
+.ym-static-mascot[data-mood="love"][data-shape="puff"] .ym-static-mascot__character-motion { animation: ym-puff-pop .72s ease-out 2; }
+.ym-mascot-fixed[data-state="INTERACTIVE"][data-shape="bun"] .ym-mascot-character-motion,
+.ym-static-mascot[data-mood="love"][data-shape="bun"] .ym-static-mascot__character-motion { animation: ym-bun-double-hop .88s ease-out 2; }
+.ym-mascot-fixed[data-state="INTERACTIVE"][data-shape="mimi"] .ym-mascot-character-motion,
+.ym-static-mascot[data-mood="love"][data-shape="mimi"] .ym-static-mascot__character-motion { animation: ym-mimi-peek .78s ease-in-out 2; }
+.ym-mascot-fixed[data-state="INTERACTIVE"][data-shape="lovebug"] .ym-mascot-character-motion,
+.ym-static-mascot[data-mood="love"][data-shape="lovebug"] .ym-static-mascot__character-motion { animation: ym-lovebug-squeeze .76s ease-in-out 2; }
+.ym-mascot-fixed[data-state="INTERACTIVE"][data-shape="twinkle"] .ym-mascot-character-motion,
+.ym-static-mascot[data-mood="love"][data-shape="twinkle"] .ym-static-mascot__character-motion { animation: ym-twinkle-pop .78s ease-out 2; }
+
+@keyframes ym-puff-float { 0%,100% { transform: translate3d(0,1px,0) scale(1,1); } 50% { transform: translate3d(0,-7px,0) scale(1.035,.975); } }
+@keyframes ym-bun-hop { 0%,72%,100% { transform: translateY(0) scale(1,1); } 78% { transform: translateY(-8px) scale(.98,1.035); } 84% { transform: translateY(0) scale(1.06,.92); } 90% { transform: translateY(-2px) scale(.99,1.02); } }
+@keyframes ym-mimi-sway { 0%,100% { transform: rotate(0) translateY(0); } 25% { transform: rotate(-4deg) translateY(-1px); } 75% { transform: rotate(4deg) translateY(-1px); } }
+@keyframes ym-lovebug-beat { 0%,42%,100% { transform: scale(1); } 10% { transform: scale(1.07,.96); } 20% { transform: scale(1.12); } 30% { transform: scale(1.025); } }
+@keyframes ym-twinkle-glow { 0%,100% { transform: translateY(1px) scale(.98); filter: brightness(1); } 50% { transform: translateY(-4px) scale(1.07); filter: brightness(1.13); } }
+@keyframes ym-puff-pop { 0%,100% { transform: translateY(0) scale(1); } 35% { transform: translateY(-9px) scale(1.09,.94); } 65% { transform: translateY(1px) scale(.94,1.06); } }
+@keyframes ym-bun-double-hop { 0%,100% { transform: translateY(0) scale(1); } 24% { transform: translateY(-13px) scale(.97,1.05); } 44% { transform: translateY(0) scale(1.08,.9); } 62% { transform: translateY(-7px) scale(.98,1.03); } 80% { transform: translateY(0) scale(1.04,.96); } }
+@keyframes ym-mimi-peek { 0%,100% { transform: rotate(0) scale(1); } 28% { transform: rotate(-8deg) translateX(-3px) scale(1.03); } 72% { transform: rotate(7deg) translateX(3px) scale(1.03); } }
+@keyframes ym-lovebug-squeeze { 0%,100% { transform: scale(1); } 35% { transform: scale(.9,1.12); } 68% { transform: scale(1.13,.94); } }
+@keyframes ym-twinkle-pop { 0%,100% { transform: rotate(0) scale(1); filter: brightness(1); } 35% { transform: rotate(7deg) scale(1.15); filter: brightness(1.25); } 70% { transform: rotate(-5deg) scale(.96); filter: brightness(1.08); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ym-mascot-fixed .ym-mascot-character-motion,
+  .ym-static-mascot .ym-static-mascot__character-motion { animation: none !important; transition: none !important; }
 }

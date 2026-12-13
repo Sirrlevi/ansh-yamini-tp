@@ -20,6 +20,8 @@ const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
   const root = document.createElement('div');
   root.className = 'ym-static-mascot';
   root.dataset.placement = settings.placement === 'left' ? 'left' : 'right';
+  root.dataset.shape = skin.shape;
+  root.dataset.animation = settings.animation === 'still' ? 'still' : settings.animation === 'calm' ? 'calm' : 'lively';
   root.dataset.mood = 'idle';
 
   const bubble = document.createElement('div');
@@ -29,6 +31,9 @@ const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 
   const inner = document.createElement('div');
   inner.className = 'ym-static-mascot__inner';
+
+  const characterMotion = document.createElement('span');
+  characterMotion.className = 'ym-static-mascot__character-motion';
 
   const button = document.createElement('button');
   button.type = 'button';
@@ -47,7 +52,8 @@ const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
   hideButton.setAttribute('aria-label', 'Hide mascot');
 
   inner.appendChild(bubble);
-  inner.appendChild(button);
+  characterMotion.appendChild(button);
+  inner.appendChild(characterMotion);
   inner.appendChild(hideButton);
   root.appendChild(inner);
   mount.appendChild(root);
@@ -63,6 +69,8 @@ const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
       followPointer: !reducedMotion && settings.animation !== 'still',
       reducedMotion: 'system',
       still: settings.animation === 'still',
+      state: 'idle',
+      mood: 'neutral',
       label: ''
     });
   } catch (error) {
@@ -94,13 +102,6 @@ const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
   let visible = true;
 
   const choose = (items) => items[Math.floor(Math.random() * items.length)];
-  const avatarState = (mood) => {
-    if (mood === 'thinking' || mood === 'curious') return 'thinking';
-    if (mood === 'sleepy' || mood === 'shy') return 'waiting';
-    if (mood === 'love' || mood === 'success') return 'done';
-    if (mood === 'wave' || mood === 'happy' || mood === 'cute') return 'working';
-    return 'idle';
-  };
   const say = (text) => {
     bubble.textContent = String(text || '').slice(0, 120);
     bubble.classList.add('is-open');
@@ -109,8 +110,8 @@ const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
   };
   const setMood = (mood, text) => {
     root.dataset.mood = mood;
-    const happy = ['love', 'success', 'wave', 'happy', 'cute'].includes(mood);
-    avatar?.update({ state: avatarState(mood), mood: happy ? 'happy' : 'neutral' });
+    // Keep the shared spin/thinking presets off in fallback mode too.
+    avatar?.update({ state: 'idle', mood: 'neutral' });
     if (text) say(text);
   };
   const react = (kind, options = {}) => {
