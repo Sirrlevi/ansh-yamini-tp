@@ -390,6 +390,7 @@ export function MascotPanel({ cfg, update }: PanelProps) {
       <Select label="Movement" value={cfg.mascot.animation} onChange={(e) => update((d) => { d.mascot.animation = e.target.value as typeof d.mascot.animation; })}>
         <option value="lively">Lively</option><option value="calm">Calm</option><option value="still">Still</option>
       </Select>
+      <p className="fineprint">Your mascot reacts to the story: it blushes at compliments, laughs during games, dances with music and changes expression when tapped. Its reactions stay gentle and never pressure the recipient.</p>
     </div>
   );
 }
