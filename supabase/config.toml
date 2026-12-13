@@ -50,3 +50,6 @@ verify_jwt = false
 verify_jwt = false
 [functions.report-abuse]
 verify_jwt = false
+
+[functions.moderation-bot]
+verify_jwt = false

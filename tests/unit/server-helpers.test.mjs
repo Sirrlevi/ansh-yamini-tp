@@ -35,6 +35,8 @@ test('extractToken accepts raw tokens and share URLs only', () => {
   assert.equal(t.extractToken(token), token);
   assert.equal(t.extractToken(`https://example.pages.dev/p/${token}`), token);
   assert.equal(t.extractToken(`https://example.pages.dev/p/${token}?x=1`), token);
+  assert.equal(t.extractToken(`https://example.pages.dev/p.html?token=${token}`), token);
+  assert.equal(t.extractToken(`/p.html?token=${token}`), token);
   assert.equal(t.extractToken('https://example.pages.dev/p/short'), null);
 });
 

@@ -96,7 +96,7 @@ export function Privacy() {
           <li>Your account email and optional display name.</li>
           <li>Proposal drafts you write, and photos or music you upload (in private storage).</li>
           <li>For published links: only a hash of the secret link token, and the expiry time. The token itself is never stored.</li>
-          <li>Short-lived rate-limit records and abuse reports you submit.</li>
+          <li>Short-lived rate-limit records and abuse reports. A report may include an optional email or social handle for follow-up; it is visible only to moderators.</li>
         </ul>
         <h2>Retention</h2>
         <p>Published links expire automatically (1–24 hours). When a link expires or is revoked, its snapshot and uploaded files are deleted by a scheduled cleanup. Deleting your account removes everything.</p>
@@ -137,25 +137,32 @@ export function Contact() {
 
 export function Report() {
   const [reason, setReason] = useState('other');
-  const [link, setLink] = useState('');
+  const [link, setLink] = useState(() => new URLSearchParams(window.location.search).get('link') ?? '');
   const [details, setDetails] = useState('');
+  const [contact, setContact] = useState('');
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true); setError(null);
-    try { await reportAbuse({ reason, link: link.trim(), details: details.trim() }); setDone(true); }
-    catch (err) { setError((err as ApiError).message); }
-    setBusy(false);
+    try {
+      await reportAbuse({ reason, link: link.trim(), details: details.trim(), contact: contact.trim() });
+      setDone(true);
+    } catch (err) {
+      setError((err as ApiError).message);
+    } finally {
+      setBusy(false);
+    }
   };
   return (
     <Layout>
       <form className="card auth-card" onSubmit={submit}>
         <h1>Report a link</h1>
-        {done ? <Notice tone="ok">Thank you. We will review it.</Notice> : null}
+        <p className="fineprint">Reports are reviewed by the site owner. Your contact is optional and is used only if follow-up is needed.</p>
+        {done ? <Notice tone="ok">Thank you. Your report has been received.</Notice> : null}
         {error ? <Notice tone="error">{error}</Notice> : null}
-        <TextInput label="Link you are reporting" value={link} onChange={(e) => setLink(e.target.value)} maxLength={300} />
+        <TextInput label="Link you are reporting" value={link} onChange={(e) => setLink(e.target.value)} maxLength={500} required />
         <Select label="Reason" value={reason} onChange={(e) => setReason(e.target.value)}>
           <option value="illegal">Illegal content</option>
           <option value="harassment">Harassment</option>
@@ -165,6 +172,7 @@ export function Report() {
           <option value="other">Other</option>
         </Select>
         <TextArea label="Details (optional)" value={details} maxLength={1000} onChange={(e) => setDetails(e.target.value)} />
+        <TextInput label="Email or social username (optional)" value={contact} onChange={(e) => setContact(e.target.value)} maxLength={160} placeholder="you@example.com or @username" />
         <Button type="submit" busy={busy}>Send report</Button>
       </form>
     </Layout>

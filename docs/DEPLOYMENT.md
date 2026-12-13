@@ -14,9 +14,9 @@ Nothing here requires a paid plan. Do **not** upgrade anything unless you decide
    - Site URL = your Cloudflare Pages URL; add it to Redirect URLs (also `/reset-password` and `/dashboard`).
    - Built-in email is rate limited on the free plan; that is fine for a small user base.
 4. Storage: the migration creates the private bucket `proposal-media`. Leave it **private**.
-5. Edge Functions: `supabase functions deploy publish get-proposal media register-asset revoke cleanup delete-account report-abuse --no-verify-jwt`
-   (they verify the JWT themselves in code).
-6. Secrets: `supabase secrets set SITE_URL=https://<your-site> CLEANUP_SECRET=<24+ random chars>` (optionally `ALLOWED_ORIGINS`, `RATE_LIMIT_SALT`).
+5. Edge Functions: the GitHub Actions deploy workflow deploys all functions, including `moderation-bot`. The Telegram webhook verifies both Telegram's secret header and your numeric admin ID.
+6. Secrets: set `SITE_URL`, `CLEANUP_SECRET`, and optionally `ALLOWED_ORIGINS` / `RATE_LIMIT_SALT` as before. For moderation, also set `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ADMIN_ID`, and `TELEGRAM_WEBHOOK_SECRET` in Supabase Edge Function Secrets. Never commit these values.
+7. After setting the three Telegram secrets, register the webhook once using Telegram's `setWebhook` method with URL `https://<project-ref>.supabase.co/functions/v1/moderation-bot` and `secret_token` equal to your `TELEGRAM_WEBHOOK_SECRET`. Open your bot chat, send `/start`, and use `/pending` to revisit open reports.
 
 ## 2. Cloudflare Pages (free)
 

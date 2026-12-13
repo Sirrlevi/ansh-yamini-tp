@@ -2,3 +2,13 @@
 .viewer-status[hidden] { display: none; }
 .viewer-status button { min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px; color: #fff; background: #955068; font: inherit; cursor: pointer; }
 #app { min-height: 100svh; }
+
+
+.public-report-footer { display: flex; justify-content: center; padding: 2rem 1rem 1.5rem; }
+.public-report-link {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 40px;
+  padding: 0 16px; border: 1px solid color-mix(in srgb, var(--ink, #382b34) 18%, transparent);
+  border-radius: 999px; color: var(--ink, #382b34); background: color-mix(in srgb, var(--cream, #fff9f6) 88%, transparent);
+  font: 500 0.78rem/1.2 var(--font-body, system-ui, sans-serif); text-decoration: none; opacity: .78;
+}
+.public-report-link:focus-visible { outline: 2px solid var(--accent, #955068); outline-offset: 3px; }

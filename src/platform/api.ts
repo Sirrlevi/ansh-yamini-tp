@@ -55,6 +55,7 @@ const FRIENDLY: Record<string, string> = {
   publish_failed: 'Could not publish right now. Please try again.',
   not_found: 'This proposal could not be found.',
   consent_required: 'Please confirm you have permission to use this audio.',
+  user_blocked: 'This account is restricted from creating or publishing links. Contact the site owner if you think this is a mistake.',
 };
 
 async function callFunction<T>(name: string, body: unknown): Promise<T> {
@@ -155,7 +156,7 @@ export async function deleteAccount(): Promise<void> {
   await callFunction('delete-account', { confirm: 'DELETE' });
   await supabase.auth.signOut();
 }
-export async function reportAbuse(input: { reason: string; link: string; details: string }): Promise<void> {
+export async function reportAbuse(input: { reason: string; link: string; details: string; contact?: string }): Promise<void> {
   const res = await fetch(`${FUNCTIONS_URL}/report-abuse`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) });
   if (res.status === 429) throw new ApiError(FRIENDLY.rate_limited, 'rate_limited', 429);
   if (!res.ok) throw new ApiError('Could not send the report. Please try again.', 'error', res.status);

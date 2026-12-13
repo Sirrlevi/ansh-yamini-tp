@@ -44,4 +44,15 @@ export async function renderStory(
   applyTheme(cfg, opts.resolveImage);
   initClassicStory(cfg, { songs: opts.songs, mode: opts.mode });
   await mountMascot(cfg.mascot);
+  if (opts.mode === 'public') {
+    const footer = document.createElement('div');
+    footer.className = 'public-report-footer';
+    const link = document.createElement('a');
+    link.className = 'public-report-link';
+    link.href = '/report?link=' + encodeURIComponent(location.href);
+    link.textContent = 'Report this link';
+    link.rel = 'nofollow';
+    footer.append(link);
+    root.append(footer);
+  }
 }

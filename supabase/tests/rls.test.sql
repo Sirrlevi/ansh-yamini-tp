@@ -225,6 +225,25 @@ end $$;
 select pg_temp.check_that('21st proposal within an hour is refused (abuse guard)',
   pg_temp.sqlstate_of($q$insert into public.proposals (template_key, draft_config) values ('classic-interactive', '{}')$q$) = 'P0001');
 
+-- Moderation account block: immediate public denial + prevention of new drafts.
+select pg_temp.act_as('service_role');
+select public.publish_proposal('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', pg_temp.proposal_id('bob'), repeat('d', 64), 6, '{"blocked":true}');
+insert into public.user_blocks (user_id, reason, created_by)
+values ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'test block', 'rls test');
+select pg_temp.check_that('blocked creator links are denied during public resolution',
+  (select state from public.lookup_publication(repeat('d', 64))) = 'revoked'
+  and (select snapshot from public.lookup_publication(repeat('d', 64))) is null);
+select pg_temp.act_as('authenticated', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb');
+select pg_temp.check_that('blocked account cannot create another proposal',
+  pg_temp.sqlstate_of($q$insert into public.proposals (template_key, draft_config) values ('classic-interactive', '{}')$q$) = '42501');
+update public.proposals set title = 'blocked update' where owner_id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+select pg_temp.act_as('postgres');
+select pg_temp.check_that('blocked account cannot edit existing drafts',
+  (select count(*) from public.proposals where owner_id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb' and title = 'blocked update') = 0);
+select pg_temp.act_as('authenticated', 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb');
+select pg_temp.check_that('blocklist table is not readable by normal users',
+  pg_temp.sqlstate_of('select user_id from public.user_blocks') = '42501');
+
 select pg_temp.act_as('postgres');
 select pg_temp.check_that('draft_config must be a JSON object', pg_temp.sqlstate_of($q$insert into public.proposals (owner_id, template_key, draft_config) values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'classic-interactive', '[]')$q$) = '23514');
 delete from auth.users where id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';

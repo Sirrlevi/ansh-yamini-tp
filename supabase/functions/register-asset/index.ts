@@ -13,6 +13,8 @@ Deno.serve(async (req) => {
   const admin = adminClient();
   const user = await requireUser(req, admin);
   if (!user) return json(req, 401, { error: 'unauthorized' });
+  const { data: block } = await admin.from('user_blocks').select('user_id').eq('user_id', user.id).maybeSingle();
+  if (block) return json(req, 403, { error: 'user_blocked' });
   if (!(await allow(admin, `user:${user.id}`, 'upload', 60, 3600))) return json(req, 429, { error: 'rate_limited' });
 
   const body = await readJson(req, 4096);

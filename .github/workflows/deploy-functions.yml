@@ -34,7 +34,7 @@ jobs:
             exit 1
           fi
 
-          for fn in publish get-proposal media register-asset revoke cleanup delete-account report-abuse; do
+          for fn in publish get-proposal media register-asset revoke cleanup delete-account report-abuse moderation-bot; do
             echo "Deploying $fn..."
             supabase functions deploy "$fn" --project-ref "$SUPABASE_PROJECT_REF" --yes
           done
