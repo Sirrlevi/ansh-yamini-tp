@@ -33,6 +33,11 @@ const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
   const inner = document.createElement('div');
   inner.className = 'ym-static-mascot__inner';
 
+  const moodEmote = document.createElement('span');
+  moodEmote.className = 'ym-static-mascot__emote';
+  moodEmote.setAttribute('aria-hidden', 'true');
+  moodEmote.hidden = true;
+
   const characterMotion = document.createElement('span');
   characterMotion.className = 'ym-static-mascot__character-motion';
 
@@ -53,6 +58,7 @@ const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
   hideButton.setAttribute('aria-label', 'Hide mascot');
 
   inner.appendChild(bubble);
+  inner.appendChild(moodEmote);
   characterMotion.appendChild(button);
   inner.appendChild(characterMotion);
   inner.appendChild(hideButton);
@@ -95,7 +101,26 @@ const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
     wave: ['this way!', 'one page at a time ♡'],
     curious: ['what are we looking at?', 'hmm... interesting'],
     shy: ['oh stop, you are making me blush'],
-    cute: ['that was adorable', 'hehe, cute']
+    cute: ['that was adorable', 'hehe, cute'],
+    laugh: ['hehehehe', 'tiny giggle attack', 'that made my day'],
+    cry: ['a tiny tear, then a tiny hug', 'sending a gentle little hug'],
+    blush: ['oh stop, you are making me blush', 'a little flustered now 🌷'],
+    surprise: ['oh!', 'did not see that coming ✦'],
+    dance: ['tiny dance break!', 'this song has a good feeling'],
+    gallery: ['which one is your favourite?', 'tiny sticker appreciation club'],
+    game: ['quick, catch a little sparkle!', 'you are getting good at this']
+  };
+  const moodFor = {
+    hello: 'wave', tap: 'love', love: 'love', success: 'celebrate',
+    thinking: 'thinking', sleepy: 'sleepy', wave: 'wave', curious: 'curious',
+    shy: 'blushing', blush: 'blushing', notes: 'blushing', gallery: 'curious',
+    game: 'laughing', laugh: 'laughing', cry: 'crying', surprise: 'surprised',
+    dance: 'dancing', music: 'dancing', cute: 'happy'
+  };
+  const moodSymbols = {
+    wave: '👋', love: '💗', celebrate: '✨', thinking: '💭',
+    sleepy: 'Zzz', curious: '？', blushing: '🌷', laughing: '😂',
+    crying: '💧', surprised: '✦', dancing: '♫', happy: '☺'
   };
 
   let bubbleTimer = 0;
@@ -112,13 +137,14 @@ const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
   const setMood = (mood, text) => {
     root.dataset.mood = mood;
     root.dataset.state = mood === 'idle' ? 'IDLE' : 'INTERACTIVE';
-    // Keep the shared spin/thinking presets off in fallback mode too.
+    moodEmote.textContent = moodSymbols[mood] || '';
+    moodEmote.hidden = !moodEmote.textContent;
     avatar?.update({ state: 'idle', mood: 'neutral' });
     if (text) say(text);
   };
   const react = (kind, options = {}) => {
     const preset = messages[kind] || messages.tap;
-    const mood = options.mood || (kind === 'hello' ? 'wave' : kind === 'love' || kind === 'tap' ? 'love' : kind === 'success' ? 'success' : kind === 'thinking' ? 'thinking' : kind);
+    const mood = options.mood || moodFor[kind] || 'love';
     setMood(mood, options.message || choose(preset));
     clearTimeout(moodTimer);
     moodTimer = window.setTimeout(() => setMood('idle'), 3200);
@@ -157,9 +183,16 @@ const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
     lastActionAt = Date.now();
     const text = ((target.getAttribute('aria-label') || '') + ' ' + (target.textContent || '')).toLowerCase();
     if (target.id === 'proposalYes' || /hug|embrace/.test(text)) react('love');
-    else if (target.id === 'proposalMaybe' || /note|envelope/.test(text)) react('thinking');
-    else if (target.id === 'proposalNo' || /next|previous|continue/.test(text)) react('wave');
-    else if (/music|song|playlist/.test(text)) react('cute');
+    else if (target.id === 'proposalMaybe') react('thinking');
+    else if (target.id === 'proposalNo') react('wave'); // Never guilt the recipient for declining.
+    else if (target.classList.contains('compliment-card')) react('blush');
+    else if (target.classList.contains('gallery-button')) react('gallery');
+    else if (target.id === 'balloon') react('surprise');
+    else if (/catch|collect|heart/.test(text) || target.closest('#game')) react('laugh');
+    else if (/music|song|playlist/.test(text)) react('dance');
+    else if (/scratch|reveal/.test(text)) react('curious');
+    else if (/note|envelope/.test(text)) react('blush');
+    else if (/next|previous|continue/.test(text)) react('wave');
   };
   document.addEventListener('click', onAction);
 })();
