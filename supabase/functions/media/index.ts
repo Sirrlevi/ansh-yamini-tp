@@ -16,7 +16,7 @@ Deno.serve(async (req) => {
   if (!isValidTokenFormat(token) || !assetId || !UUID_RE.test(assetId)) return json(req, 404, { error: 'not_found' });
 
   const admin = adminClient();
-  if (!(await allow(admin, await clientKey(req), 'media', 600, 60))) return json(req, 429, { error: 'rate_limited' });
+  if (!(await allow(admin, await clientKey(req), 'media', 240, 60))) return json(req, 429, { error: 'rate_limited' });
 
   const { data } = await admin.rpc('lookup_publication', { p_hash: await sha256Hex(token) });
   const row = Array.isArray(data) ? data[0] : data;
