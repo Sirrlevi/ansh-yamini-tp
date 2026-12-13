@@ -41,12 +41,18 @@ export async function renderStory(
   opts: { resolveImage: (ref: ImageRef) => string; songs: Song[]; mode: 'demo' | 'public' | 'preview' },
 ): Promise<void> {
   root.innerHTML = renderClassicMarkup(cfg, opts.resolveImage);
-  applyTheme(cfg, opts.resolveImage);
-  initClassicStory(cfg, { songs: opts.songs, mode: opts.mode });
-  await mountMascot(cfg.mascot);
   if (opts.mode === 'public') {
+    // The story locks body scrolling and uses horizontal slides, so the maker credit
+    // must be a real final slide, inserted before navigation calculates page counts.
+    const creditSlide = document.createElement('section');
+    creditSlide.className = 'slide slide-maker-credit';
+    creditSlide.setAttribute('aria-labelledby', 'makerCreditTitle');
     const footer = document.createElement('footer');
     footer.className = 'public-report-footer';
+    const creditTitle = document.createElement('p');
+    creditTitle.className = 'public-maker-kicker';
+    creditTitle.id = 'makerCreditTitle';
+    creditTitle.textContent = 'A LITTLE THING, MADE WITH CARE';
     const credit = document.createElement('p');
     credit.className = 'public-maker-credit';
     credit.append(document.createTextNode('Made with care using '));
@@ -64,7 +70,13 @@ export async function renderStory(
     report.href = location.origin + '/report?link=' + encodeURIComponent(location.href);
     report.textContent = 'Report this link';
     report.rel = 'nofollow';
-    footer.append(credit, invitation, report);
-    root.append(footer);
+    footer.append(creditTitle, credit, invitation, report);
+    creditSlide.append(footer);
+    const slides = root.querySelector<HTMLElement>('#slides');
+    if (slides) slides.append(creditSlide);
+    else root.append(creditSlide);
   }
+  applyTheme(cfg, opts.resolveImage);
+  initClassicStory(cfg, { songs: opts.songs, mode: opts.mode });
+  await mountMascot(cfg.mascot);
 }
