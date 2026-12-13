@@ -14,6 +14,7 @@
 .ym-static-mascot__inner { position: relative; width: 100%; pointer-events: auto; }
 .ym-static-mascot__character-motion { display: block; width: 100%; transform-origin: 50% 82%; will-change: transform; }
 .ym-static-mascot__button {
+  position: relative;
   display: block;
   width: 100%;
   aspect-ratio: 1;
@@ -26,7 +27,14 @@
   pointer-events: auto;
   touch-action: manipulation;
 }
-.ym-static-mascot__avatar { width: 100%; height: 100%; aspect-ratio: 1; pointer-events: none; }
+.ym-static-mascot__avatar {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  pointer-events: none;
+}
 .ym-static-mascot__avatar canvas, .ym-static-mascot__avatar svg { display: block; width: 100% !important; height: 100% !important; }
 .ym-static-mascot__bubble {
   position: absolute;
