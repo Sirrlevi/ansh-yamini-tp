@@ -16,6 +16,10 @@ await ctx.route('**/functions/v1/**', async (route) => {
     return json(200, { id });
   }
   if (url.endsWith('/revoke')) return json(200, { ok: true });
+  if (url.endsWith('/get-proposal')) {
+    const config = await page.evaluate((id) => globalThis.__db.proposals.find((p) => p.id === id)?.draft_config, pid);
+    return config ? json(200, { config }) : json(404, {});
+  }
   return json(404, {});
 });
 await page.goto(BASE + '/');
@@ -104,6 +108,15 @@ await page.getByText('Your link is live').waitFor();
 ok('publish called with chosen hours', published?.durationHours === 3 && published?.proposalId === pid);
 ok('link shown', await page.locator('.link-box').inputValue() === 'https://x.test/p/TOKEN');
 await page.getByRole('button', { name: 'Done' }).click();
+// The public proposal is a horizontal, body-scroll-locked story. Its maker credit
+// must be the final slide, not clipped after the story canvas.
+await page.goto(BASE + '/p.html?token=TESTTOKEN12345678901234567890');
+await page.locator('.slide-maker-credit').waitFor({ state: 'attached', timeout: 8000 });
+ok('published proposal appends a maker-credit slide', await page.locator('#slides .slide').last().evaluate((el) => el.classList.contains('slide-maker-credit')));
+ok('maker credit links back to the studio', await page.locator('.slide-maker-credit .public-maker-credit a').getAttribute('href') === '/');
+ok('maker CTA links to proposal creation', await page.locator('.slide-maker-credit .public-maker-cta').getAttribute('href') === '/signup');
+await page.locator('#start').click();
+ok('maker credit page remains reachable in the story navigation', await page.locator('#pageTotal').textContent().then((n) => Number(n) >= 2));
 // dashboard
 await page.goto(BASE + '/dashboard');
 ok('dashboard card', await page.getByRole('heading', { name: 'My proposals' }).isVisible());
