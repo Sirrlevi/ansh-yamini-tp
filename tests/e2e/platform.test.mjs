@@ -50,6 +50,7 @@ await frame.getByText('Designed & built by Neeraj.').first().waitFor({ timeout: 
 ok('preview iframe renders story with credit', true);
 await frame.locator('html[data-proposal-style]').waitFor();
 ok('preview has a resolved visual style', await frame.locator('html').getAttribute('data-proposal-style') === 'classic');
+ok('love meter starts as a heart instead of a misleading zero', (await frame.locator('#meter').textContent())?.trim() === '♡');
 await frame.getByText('Meera').first().waitFor({ timeout: 10000 }); ok('preview shows entered recipient', await frame.locator('body').textContent().then((t) => t.includes('Meera')));
 await page.getByRole('button', { name: 'Edit' }).click();
 // sections
